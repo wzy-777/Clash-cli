@@ -1,6 +1,6 @@
 package app
 
-import "github.com/chen08209/flclash-tui/internal/catalog"
+import "github.com/wzy-777/Clash-cli/tui/internal/catalog"
 
 func (a *App) RenameProxy(from, to string) error {
 	_, err := a.catalog.Update(func(store *catalog.Store) error {

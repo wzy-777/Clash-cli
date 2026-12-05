@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/control"
-	"github.com/chen08209/flclash-tui/internal/daemon"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/control"
+	"github.com/wzy-777/Clash-cli/tui/internal/daemon"
 )
 
 func startRoutingDaemon(t *testing.T, dataDir, socketPath string) *control.FakeBackend {
@@ -82,7 +82,7 @@ func TestDataCommandsAutoRouteToDefaultDaemon(t *testing.T) {
 	dataDir := secureRoutingDir(t)
 	runtimeDir := secureRoutingDir(t)
 	t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
-	socketPath := filepath.Join(runtimeDir, "flclash-tui", daemon.SocketName)
+	socketPath := filepath.Join(runtimeDir, "clash-cli", daemon.SocketName)
 	fake := startRoutingDaemon(t, dataDir, socketPath)
 
 	if err := run([]string{"-data-dir", dataDir, "profiles", "list"}); err != nil {
@@ -103,7 +103,7 @@ func TestDataCommandsFallBackWhenDaemonServesAnotherDataDir(t *testing.T) {
 	dataDir := secureRoutingDir(t)
 	runtimeDir := secureRoutingDir(t)
 	t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
-	socketPath := filepath.Join(runtimeDir, "flclash-tui", daemon.SocketName)
+	socketPath := filepath.Join(runtimeDir, "clash-cli", daemon.SocketName)
 	otherDir := secureRoutingDir(t)
 	startRoutingDaemon(t, otherDir, socketPath)
 

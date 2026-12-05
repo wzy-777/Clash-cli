@@ -70,14 +70,14 @@ jobs:
 
       - name: Build
         working-directory: tui
-        run: go build -trimpath -o /tmp/flclash-tui ./cmd/flclash-tui
+        run: go build -trimpath -o /tmp/clash-cli ./cmd/clash-cli
 
   helper:
     name: Helper
     runs-on: ubuntu-latest
     env:
       CGO_ENABLED: '0'
-      CORE_NAME: flclash-tui-core
+      CORE_NAME: clash-cli-core
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -105,7 +105,7 @@ jobs:
         run: |
           mkdir -p bin
           cd ../core
-          go build -trimpath -ldflags '-s -w' -o ../tui/bin/flclash-tui-core ./cmd/core
+          go build -trimpath -ldflags '-s -w' -o ../tui/bin/clash-cli-core ./cmd/core
 
       - name: Check format
         run: cargo fmt --manifest-path services/helper/Cargo.toml -- --check
@@ -118,7 +118,7 @@ jobs:
 
       - name: Build TUI helper
         run: |
-          export CORE_SHA256="$(sha256sum tui/bin/flclash-tui-core | cut -d' ' -f1)"
+          export CORE_SHA256="$(sha256sum tui/bin/clash-cli-core | cut -d' ' -f1)"
           cargo build --manifest-path services/helper/Cargo.toml --locked --release --features tui
 
   static:
@@ -161,7 +161,7 @@ jobs:
       - name: Upload binary
         uses: actions/upload-artifact@v4
         with:
-          name: flclash-tui-${{ matrix.goos }}-${{ matrix.goarch }}
+          name: clash-cli-${{ matrix.goos }}-${{ matrix.goarch }}
           path: tui/dist/
           if-no-files-found: error
           retention-days: 14

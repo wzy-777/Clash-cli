@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-This file guides AI agents working in this repository. It is a terminal-only fork of
-FlClash: the Go client in `tui/` drives the ClashMeta (mihomo) Core in-process and uses
+This file guides AI agents working in this repository. The project is a terminal-only
+fork of FlClash: the Go client in `tui/` drives the ClashMeta (mihomo) Core in-process and uses
 a privileged Rust helper only for TUN. The Flutter, Android, and Windows tree has been
 removed; do not add Flutter code or run Flutter commands.
 
@@ -23,7 +23,7 @@ removed; do not add Flutter code or run Flutter commands.
   `core/Clash.Meta` is a submodule; changes there are budgeted for features, not repairs.
 - `services/helper`: Rust helper, built with `--features tui`.
 - `assets/data`: GEOIP/GEOSITE/ASN databases copied by `make package-*` and installed
-  under `/usr/lib/flclash-tui/assets/data`.
+  under `/usr/lib/clash-cli/assets/data`.
 
 ## Commands
 
@@ -31,7 +31,7 @@ removed; do not add Flutter code or run Flutter commands.
 git submodule update --init core/Clash.Meta
 
 cd tui
-go build -o bin/flclash-tui ./cmd/flclash-tui
+go build -o bin/clash-cli ./cmd/clash-cli
 go test ./...
 go test -race ./...
 go vet ./...
@@ -56,8 +56,8 @@ Static and cross-builds, used for platform or lifecycle changes:
 
 ```bash
 cd tui
-CGO_ENABLED=0 go build -o /tmp/flclash-tui ./cmd/flclash-tui
-GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/flclash-tui-darwin ./cmd/flclash-tui
+CGO_ENABLED=0 go build -o /tmp/clash-cli ./cmd/clash-cli
+GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/clash-cli-darwin ./cmd/clash-cli
 ```
 
 ## Architecture
@@ -81,13 +81,13 @@ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/flclash-tui-darwin ./cmd
   subscriptions, and WebDAV/backup methods. `daemonclient` implements the attached CLI
   and TUI backends. The daemon owns subscription and WebDAV schedules when it runs.
 - **TUN.** `tui/internal/helperclient` plus the `services/helper` `tui` feature launch
-  `flclash-tui-core` under a uid switch with only `CAP_NET_ADMIN`/`CAP_NET_RAW` and
+  `clash-cli-core` under a uid switch with only `CAP_NET_ADMIN`/`CAP_NET_RAW` and
   verify the embedded Core SHA-256.
 - **Scripts.** `tui/internal/script` runs `main(config)` with goja and a short timeout;
   scripts return the transformed config object. The GUI/Rust evaluator is gone.
 - **i18n.** All catalogs in `tui/internal/i18n` are keyed by the English UI text and
   must keep the same key set.
-- **Data directory.** Default `~/.local/share/flclash-tui`: `settings.json`,
+- **Data directory.** Default `~/.local/share/clash-cli`: `settings.json`,
   `profiles.json`, `store.json`, `profiles/`, `config.yaml`, `webdav.json`,
   `scheduler-state.json`, `core.log`, and `providers/`.
 
@@ -115,7 +115,7 @@ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/flclash-tui-darwin ./cmd
 
 ## Before reporting done
 
-Run `gofmt -l .`, `go build ./cmd/flclash-tui`, `go vet ./...`, and `go test ./...` from
+Run `gofmt -l .`, `go build ./cmd/clash-cli`, `go vet ./...`, and `go test ./...` from
 `tui/`. Run `go test -race` on packages whose concurrency changed. Run `go test ./...`
 from `core/` for Core changes and the helper tests for `services/helper` changes. For
 platform, lifecycle, daemon, or packaging changes, also run a `CGO_ENABLED=0` build and

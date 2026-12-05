@@ -6,8 +6,8 @@ import (
 
 	"core"
 
-	"github.com/chen08209/flclash-tui/internal/coreclient"
-	"github.com/chen08209/flclash-tui/internal/platform"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/platform"
 )
 
 var connectivityDebounce = 200 * time.Millisecond

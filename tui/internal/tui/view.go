@@ -8,9 +8,9 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/format"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/format"
 )
 
 func (m *Model) View() string {
@@ -76,7 +76,7 @@ func (m *Model) renderHeader() string {
 		profile = m.tr("none")
 	}
 	left := fmt.Sprintf(
-		" FlClash TUI   %s: %s   %s: %s   :%d   ↑ %s/s   ↓ %s/s",
+		" Clash CLI   %s: %s   %s: %s   :%d   ↑ %s/s   ↓ %s/s",
 		m.tr("profile"),
 		profile,
 		m.tr("mode"),
@@ -1049,7 +1049,7 @@ func (m *Model) renderSettings() string {
 	)))
 	if m.settings.Tun {
 		builder.WriteString("\n")
-		builder.WriteString(warnStyle.Render("  " + m.tr("TUN uses the privileged helper; check it with: flclash-tui helper status")))
+		builder.WriteString(warnStyle.Render("  " + m.tr("TUN uses the privileged helper; check it with: clash-cli helper status")))
 	}
 	return builder.String()
 }

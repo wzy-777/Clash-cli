@@ -1,7 +1,7 @@
 # Build outputs
 /tui/bin/
 /tui/dist/
-/tui/flclash-tui
+/tui/clash-cli
 /services/helper/target/
 /dist/
 

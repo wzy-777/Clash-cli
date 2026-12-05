@@ -9,12 +9,12 @@ import (
 
 func TestStartTunFailsClosedWithoutHelper(t *testing.T) {
 	dir := t.TempDir()
-	corePath := filepath.Join(dir, "flclash-tui-core")
+	corePath := filepath.Join(dir, "clash-cli-core")
 	if err := os.WriteFile(corePath, []byte("core"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("FLCLASH_TUI_CORE", corePath)
-	t.Setenv("FLCLASH_TUI_HELPER_SOCKET", filepath.Join(dir, "missing-helper.sock"))
+	t.Setenv("CLASH_CLI_CORE", corePath)
+	t.Setenv("CLASH_CLI_HELPER_SOCKET", filepath.Join(dir, "missing-helper.sock"))
 
 	application, err := New(dir)
 	if err != nil {

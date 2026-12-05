@@ -1,6 +1,6 @@
-# FlClash TUI
+# Clash CLI
 
-基于 ClashMeta（mihomo）Go 内核的 FlClash 终端客户端。Core 默认在进程内运行，只有
+Clash CLI 是基于 ClashMeta（mihomo）Go 内核的终端客户端，源自 FlClash。Core 默认在进程内运行，只有
 Linux 的 TUN 模式会使用特权 Rust helper。当前以 Linux 为主；macOS 适配暂缓，Windows
 和 Android 不在支持范围内。Flutter GUI 代码已移除，本仓库只维护终端版本。
 
@@ -25,7 +25,7 @@ Linux 的 TUN 模式会使用特权 Rust helper。当前以 Linux 为主；macOS
 git submodule update --init core/Clash.Meta
 cd tui
 make build
-./bin/flclash-tui --config ./profile.yaml --start
+./bin/clash-cli --config ./profile.yaml --start
 ```
 
 `make core`、`make helper`、`make bundle`、`make install` 用于打包特权 Core 和 TUN

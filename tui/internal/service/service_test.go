@@ -36,10 +36,10 @@ func requireLinux(t *testing.T) {
 }
 
 func TestUnitContents(t *testing.T) {
-	unit := Unit("flclash-tui.service", "/opt/My Apps/flclash-tui", "/home/alice/My Data")
+	unit := Unit("clash-cli.service", "/opt/My Apps/clash-cli", "/home/alice/My Data")
 	for _, expected := range []string{
-		"Description=FlClash TUI daemon",
-		`ExecStart="/opt/My Apps/flclash-tui" daemon run -start --data-dir "/home/alice/My Data"`,
+		"Description=Clash CLI daemon",
+		`ExecStart="/opt/My Apps/clash-cli" daemon run -start --data-dir "/home/alice/My Data"`,
 		"WantedBy=default.target",
 		"Restart=on-failure",
 	} {
@@ -59,9 +59,9 @@ func TestInstallWritesUnitAndEnablesService(t *testing.T) {
 		"is-active":     "active",
 	})
 	status, err := Install(Options{
-		UnitName:   "flclash-tui.service",
-		Executable: "/usr/bin/flclash-tui",
-		DataDir:    "/home/alice/.local/share/flclash-tui",
+		UnitName:   "clash-cli.service",
+		Executable: "/usr/bin/clash-cli",
+		DataDir:    "/home/alice/.local/share/clash-cli",
 		UnitDir:    unitDir,
 		Run:        run,
 	})
@@ -71,7 +71,7 @@ func TestInstallWritesUnitAndEnablesService(t *testing.T) {
 	if !status.Installed || !status.Enabled || !status.Active {
 		t.Fatalf("status = %+v", status)
 	}
-	unitPath := filepath.Join(unitDir, "flclash-tui.service")
+	unitPath := filepath.Join(unitDir, "clash-cli.service")
 	data, err := os.ReadFile(unitPath)
 	if err != nil {
 		t.Fatal(err)
@@ -86,9 +86,9 @@ func TestInstallWritesUnitAndEnablesService(t *testing.T) {
 	joined := strings.Join(actions, "\n")
 	for _, expected := range []string{
 		"daemon-reload",
-		"enable --now flclash-tui.service",
-		"is-enabled flclash-tui.service",
-		"is-active flclash-tui.service",
+		"enable --now clash-cli.service",
+		"is-enabled clash-cli.service",
+		"is-active clash-cli.service",
 	} {
 		if !strings.Contains(joined, expected) {
 			t.Fatalf("systemctl calls are missing %q:\n%s", expected, joined)
@@ -99,13 +99,13 @@ func TestInstallWritesUnitAndEnablesService(t *testing.T) {
 func TestUninstallRemovesUnitAndDisablesService(t *testing.T) {
 	requireLinux(t)
 	unitDir := t.TempDir()
-	unitPath := filepath.Join(unitDir, "flclash-tui.service")
+	unitPath := filepath.Join(unitDir, "clash-cli.service")
 	if err := os.WriteFile(unitPath, []byte("unit"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	run, calls := newFakeRunner(nil)
 	if err := Uninstall(Options{
-		UnitName: "flclash-tui.service",
+		UnitName: "clash-cli.service",
 		UnitDir:  unitDir,
 		Run:      run,
 	}); err != nil {
@@ -119,7 +119,7 @@ func TestUninstallRemovesUnitAndDisablesService(t *testing.T) {
 		actions = append(actions, strings.Join(call.args, " "))
 	}
 	joined := strings.Join(actions, "\n")
-	if !strings.Contains(joined, "disable --now flclash-tui.service") ||
+	if !strings.Contains(joined, "disable --now clash-cli.service") ||
 		!strings.Contains(joined, "daemon-reload") {
 		t.Fatalf("systemctl calls:\n%s", joined)
 	}
@@ -128,7 +128,7 @@ func TestUninstallRemovesUnitAndDisablesService(t *testing.T) {
 func TestQueryReportsInstalledDisabledUnit(t *testing.T) {
 	requireLinux(t)
 	unitDir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(unitDir, "flclash-tui.service"), []byte("unit"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(unitDir, "clash-cli.service"), []byte("unit"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	run, _ := newFakeRunner(map[string]string{
@@ -149,7 +149,7 @@ func TestInvalidUnitName(t *testing.T) {
 	if _, err := Install(Options{UnitName: "../evil.service"}); err == nil {
 		t.Fatal("unsafe unit name was accepted")
 	}
-	if _, err := Install(Options{UnitName: "flclash-tui"}); err == nil {
+	if _, err := Install(Options{UnitName: "clash-cli"}); err == nil {
 		t.Fatal("unit name without .service was accepted")
 	}
 }

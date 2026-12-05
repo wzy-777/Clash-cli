@@ -9,7 +9,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/chen08209/flclash-tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
 )
 
 const maxDNSQueries = 2000
@@ -172,7 +172,7 @@ func (m *Model) overrideEditorCmd(name, section string) tea.Cmd {
 	if err != nil {
 		return func() tea.Msg { return actionMsg{err: err} }
 	}
-	temp, err := os.CreateTemp("", "flclash-"+section+"-*.yaml")
+	temp, err := os.CreateTemp("", "clash-cli-"+section+"-*.yaml")
 	if err != nil {
 		return func() tea.Msg { return actionMsg{err: err} }
 	}

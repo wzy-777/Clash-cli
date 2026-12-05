@@ -9,6 +9,7 @@ pub(crate) struct LinuxProfile {
     pub socket_path: &'static str,
     pub protocol_version: &'static str,
     pub core_name: &'static str,
+    pub description: &'static str,
     pub harden_service: bool,
 }
 
@@ -20,17 +21,19 @@ pub(crate) const FLUTTER_LINUX: LinuxProfile = LinuxProfile {
     socket_path: "/run/flclash/helper.sock",
     protocol_version: "6",
     core_name: env!("CORE_NAME"),
+    description: "FlClash Helper starts the FlClash Core with the privileges TUN mode needs.",
     harden_service: false,
 };
 
 #[cfg(any(test, all(target_os = "linux", feature = "tui")))]
 pub(crate) const TUI_LINUX: LinuxProfile = LinuxProfile {
-    service_name: "flclash-tui-helper",
-    unit_path: "/etc/systemd/system/flclash-tui-helper.service",
-    runtime_dir_name: "flclash-tui",
-    socket_path: "/run/flclash-tui/helper.sock",
+    service_name: "clash-cli-helper",
+    unit_path: "/etc/systemd/system/clash-cli-helper.service",
+    runtime_dir_name: "clash-cli",
+    socket_path: "/run/clash-cli/helper.sock",
     protocol_version: "7",
-    core_name: "flclash-tui-core",
+    core_name: "clash-cli-core",
+    description: "Clash CLI Helper starts the Clash CLI Core with the privileges TUN mode needs.",
     harden_service: true,
 };
 
@@ -70,15 +73,15 @@ mod tests {
 
     #[test]
     fn uses_the_tui_names_and_paths() {
-        assert_eq!(TUI_LINUX.service_name, "flclash-tui-helper");
+        assert_eq!(TUI_LINUX.service_name, "clash-cli-helper");
         assert_eq!(
             TUI_LINUX.unit_path,
-            "/etc/systemd/system/flclash-tui-helper.service"
+            "/etc/systemd/system/clash-cli-helper.service"
         );
-        assert_eq!(TUI_LINUX.runtime_dir_name, "flclash-tui");
-        assert_eq!(TUI_LINUX.socket_path, "/run/flclash-tui/helper.sock");
+        assert_eq!(TUI_LINUX.runtime_dir_name, "clash-cli");
+        assert_eq!(TUI_LINUX.socket_path, "/run/clash-cli/helper.sock");
         assert_eq!(TUI_LINUX.protocol_version, "7");
-        assert_eq!(TUI_LINUX.core_name, "flclash-tui-core");
+        assert_eq!(TUI_LINUX.core_name, "clash-cli-core");
         assert!(TUI_LINUX.harden_service);
     }
 

@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	DefaultRepository = "chen08209/FlClash"
+	DefaultRepository = "wzy-777/Clash-cli"
 	downloadTimeout   = 10 * time.Minute
 	maxReleaseBytes   = 4 << 20
 	maxChecksumBytes  = 4 << 20
@@ -62,7 +62,7 @@ func (c Client) withDefaults() Client {
 		c.ReleaseURL = "https://github.com/" + c.Repository + "/releases/latest"
 	}
 	if c.UserAgent == "" {
-		c.UserAgent = "flclash-tui"
+		c.UserAgent = "clash-cli"
 	}
 	return c
 }
@@ -234,7 +234,7 @@ func (c Client) Download(ctx context.Context, release *Release, assetName, desti
 	if response.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("download %s: %s", address, response.Status)
 	}
-	temp, err := os.CreateTemp(filepath.Dir(destination), ".flclash-download-*")
+	temp, err := os.CreateTemp(filepath.Dir(destination), ".clash-cli-download-*")
 	if err != nil {
 		return "", err
 	}
@@ -394,12 +394,12 @@ func HasUpdate(current, latest string) bool {
 func AssetCandidates(goos, goarch, tag string) []string {
 	tagVersion := strings.TrimPrefix(strings.TrimSpace(tag), "v")
 	candidates := []string{
-		fmt.Sprintf("flclash-tui-%s-%s-%s.tar.gz", tagVersion, goos, goarch),
+		fmt.Sprintf("clash-cli-%s-%s-%s.tar.gz", tagVersion, goos, goarch),
 	}
 	if goos == "linux" {
-		candidates = append(candidates, fmt.Sprintf("flclash-tui_%s_%s.deb", tagVersion, goarch))
+		candidates = append(candidates, fmt.Sprintf("clash-cli_%s_%s.deb", tagVersion, goarch))
 	}
-	candidates = append(candidates, fmt.Sprintf("flclash-tui-%s-%s", goos, goarch))
+	candidates = append(candidates, fmt.Sprintf("clash-cli-%s-%s", goos, goarch))
 	return candidates
 }
 
@@ -431,15 +431,15 @@ func Instructions(assetName, tag string) string {
 	var builder strings.Builder
 	builder.WriteString("install options:\n")
 	if strings.HasSuffix(assetName, ".deb") {
-		fmt.Fprintf(&builder, "  Debian/Ubuntu: sudo apt install ./flclash-tui_%s_<arch>.deb\n", version)
+		fmt.Fprintf(&builder, "  Debian/Ubuntu: sudo apt install ./clash-cli_%s_<arch>.deb\n", version)
 	}
 	switch {
 	case strings.HasSuffix(assetName, ".tar.gz"):
-		fmt.Fprintf(&builder, "  Linux tarball: tar -xzf %s && sudo install -m 0755 flclash-tui-%s-linux-*/flclash-tui /usr/local/bin/\n", assetName, version)
+		fmt.Fprintf(&builder, "  Linux tarball: tar -xzf %s && sudo install -m 0755 clash-cli-%s-linux-*/clash-cli /usr/local/bin/\n", assetName, version)
 	case strings.Contains(assetName, "darwin"):
-		fmt.Fprintf(&builder, "  macOS: install -m 0755 %s /usr/local/bin/flclash-tui\n", assetName)
+		fmt.Fprintf(&builder, "  macOS: install -m 0755 %s /usr/local/bin/clash-cli\n", assetName)
 	case assetName != "":
-		fmt.Fprintf(&builder, "  Binary: sudo install -m 0755 %s /usr/local/bin/flclash-tui\n", assetName)
+		fmt.Fprintf(&builder, "  Binary: sudo install -m 0755 %s /usr/local/bin/clash-cli\n", assetName)
 	}
 	builder.WriteString("  From source: git clone https://github.com/" + DefaultRepository + " && make -C tui install\n")
 	return builder.String()

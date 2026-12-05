@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
 )
 
 func (a *App) AddedRules() ([]catalog.Rule, error) {

@@ -4,7 +4,7 @@ SHELL := /bin/bash
 
 help:
 	@echo 'make submodules                 initialize core/Clash.Meta'
-	@echo 'make build                      build tui/bin/flclash-tui'
+	@echo 'make build                      build tui/bin/clash-cli'
 	@echo 'make core                       build the privileged core'
 	@echo 'make helper                     build the Rust helper with --features tui'
 	@echo 'make bundle|install             package or install the three binaries and geo assets'

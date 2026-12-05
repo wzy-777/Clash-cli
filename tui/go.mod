@@ -1,4 +1,4 @@
-module github.com/chen08209/flclash-tui
+module github.com/wzy-777/Clash-cli/tui
 
 go 1.27.0
 

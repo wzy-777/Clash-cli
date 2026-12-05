@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/coreclient"
-	"github.com/chen08209/flclash-tui/internal/helperclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/helperclient"
 )
 
 const (
@@ -30,8 +30,8 @@ func newSessionID() (string, error) {
 
 func helperConfig() helperclient.Config {
 	return helperclient.Config{
-		SocketPath: os.Getenv("FLCLASH_TUI_HELPER_SOCKET"),
-		CorePath:   os.Getenv("FLCLASH_TUI_CORE"),
+		SocketPath: os.Getenv("CLASH_CLI_HELPER_SOCKET"),
+		CorePath:   os.Getenv("CLASH_CLI_CORE"),
 		Timeout:    helperOperationTimeout,
 	}
 }
@@ -62,7 +62,7 @@ func (a *App) startRemoteLocked(profile Profile, settings Settings) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	if _, err := helper.Ping(ctx); err != nil {
-		return fmt.Errorf("TUN helper is not available: %w (run: flclash-tui helper status)", err)
+		return fmt.Errorf("TUN helper is not available: %w (run: clash-cli helper status)", err)
 	}
 	runtimeDir, err := remoteRuntimeDir()
 	if err != nil {

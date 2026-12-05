@@ -12,9 +12,9 @@ import (
 
 	"github.com/sirupsen/logrus"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/runtimecfg"
-	"github.com/chen08209/flclash-tui/internal/script"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/runtimecfg"
+	"github.com/wzy-777/Clash-cli/tui/internal/script"
 )
 
 const (
@@ -210,7 +210,7 @@ func fetchScriptURL(address string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	request.Header.Set("User-Agent", "flclash-tui/0.1")
+	request.Header.Set("User-Agent", "clash-cli/0.1")
 	client := &http.Client{Timeout: scriptFetchTime}
 	response, err := client.Do(request)
 	if err != nil {

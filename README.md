@@ -1,6 +1,6 @@
-# FlClash TUI
+# Clash CLI
 
-A terminal client for FlClash, built on the ClashMeta (mihomo) Go core. The Core runs
+A terminal client for the ClashMeta (mihomo) Go core, derived from FlClash. The Core runs
 in-process; a privileged Rust helper is used only for TUN on Linux. Linux is the primary
 target. macOS adaptation is deferred, and Windows and Android are out of scope. The
 Flutter GUI tree has been removed; this repository is terminal-only.
@@ -27,7 +27,7 @@ Flutter GUI tree has been removed; this repository is terminal-only.
 git submodule update --init core/Clash.Meta
 cd tui
 make build
-./bin/flclash-tui --config ./profile.yaml --start
+./bin/clash-cli --config ./profile.yaml --start
 ```
 
 `make core`, `make helper`, `make bundle`, and `make install` package the privileged

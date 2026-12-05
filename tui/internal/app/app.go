@@ -14,12 +14,12 @@ import (
 
 	"core"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/coreclient"
-	"github.com/chen08209/flclash-tui/internal/helperclient"
-	"github.com/chen08209/flclash-tui/internal/ipquality"
-	"github.com/chen08209/flclash-tui/internal/platform"
-	"github.com/chen08209/flclash-tui/internal/service"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/helperclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/ipquality"
+	"github.com/wzy-777/Clash-cli/tui/internal/platform"
+	"github.com/wzy-777/Clash-cli/tui/internal/service"
 )
 
 var ErrClosed = errors.New("app is closed")
@@ -136,13 +136,13 @@ func New(dataDir string) (*App, error) {
 
 func DefaultDataDir() string {
 	if dir := os.Getenv("XDG_DATA_HOME"); dir != "" {
-		return filepath.Join(dir, "flclash-tui")
+		return filepath.Join(dir, "clash-cli")
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return ".flclash-tui"
+		return ".clash-cli"
 	}
-	return filepath.Join(home, ".local", "share", "flclash-tui")
+	return filepath.Join(home, ".local", "share", "clash-cli")
 }
 
 func (a *App) InitCore() error {

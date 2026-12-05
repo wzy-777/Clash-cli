@@ -12,7 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
 )
 
 func buildOK(t *testing.T, input Input) Result {
@@ -70,13 +70,13 @@ func inputFor(profile string) Input {
 		IPv6:               true,
 		Tun:                true,
 		TunStack:           "mixed",
-		Device:             "FlClashTUI",
+		Device:             "ClashCLI",
 		TestURL:            "https://example.com/generate_204",
 		DelayTimeout:       5000,
 		UnifiedDelay:       true,
 		TCPConcurrent:      true,
 		GeodataLoader:      "memconservative",
-		GlobalUA:           "flclash-tui/0.1",
+		GlobalUA:           "clash-cli/0.1",
 		InterfaceNameMode:  "clear",
 		BypassPrivateRoute: true,
 		KeepAliveIdle:      15,
@@ -108,7 +108,7 @@ dns:
         - https://dns.alidns.com/dns-query
 external-controller: ""
 geodata-loader: memconservative
-global-ua: flclash-tui/0.1
+global-ua: clash-cli/0.1
 interface-name: ""
 ipv6: true
 keep-alive-idle: 15
@@ -137,7 +137,7 @@ tproxy-port: 0
 tun:
     auto-detect-interface: true
     auto-route: true
-    device: FlClashTUI
+    device: ClashCLI
     dns-hijack:
         - any:53
     enable: true
@@ -193,7 +193,7 @@ dns:
 	if enabled := valueOf[bool](t, tun, "enable"); !enabled {
 		t.Fatal("tun.enable was not forced")
 	}
-	if device := valueOf[string](t, tun, "device"); device != "FlClashTUI" {
+	if device := valueOf[string](t, tun, "device"); device != "ClashCLI" {
 		t.Fatalf("tun.device = %q", device)
 	}
 	if stack := valueOf[string](t, tun, "stack"); stack != "mixed" {
@@ -587,21 +587,21 @@ rule-providers:
     path: /home/user/.ssh/authorized_keys
 `
 	input := inputFor(profile)
-	input.ProvidersDir = "/tmp/flclash-providers"
+	input.ProvidersDir = "/tmp/clash-cli-providers"
 	result := buildOK(t, input)
 	document := decodeDocument(t, result.YAML)
 	proxies := valueOf[map[string]any](t, document, "proxy-providers")
 	for name, raw := range proxies {
 		provider := raw.(map[string]any)
 		path := valueOf[string](t, provider, "path")
-		if !strings.HasPrefix(path, "/tmp/flclash-providers/proxies/") {
+		if !strings.HasPrefix(path, "/tmp/clash-cli-providers/proxies/") {
 			t.Fatalf("provider %s path = %q, want confined path", name, path)
 		}
 	}
 	rules := valueOf[map[string]any](t, document, "rule-providers")
 	rule := rules["rules"].(map[string]any)
 	path := valueOf[string](t, rule, "path")
-	if !strings.HasPrefix(path, "/tmp/flclash-providers/rules/") {
+	if !strings.HasPrefix(path, "/tmp/clash-cli-providers/rules/") {
 		t.Fatalf("rule provider path = %q, want confined path", path)
 	}
 }

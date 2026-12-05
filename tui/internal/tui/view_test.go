@@ -7,9 +7,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/coreclient"
-	"github.com/chen08209/flclash-tui/internal/i18n"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/i18n"
 )
 
 func testModel(t *testing.T) *Model {
@@ -32,7 +32,7 @@ func TestPageSwitchAndProxyView(t *testing.T) {
 		},
 	})
 	view := model.View()
-	for _, want := range []string{"FlClash TUI", "Groups", "Smoke", "DIRECT"} {
+	for _, want := range []string{"Clash CLI", "Groups", "Smoke", "DIRECT"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("view does not contain %q:\n%s", want, view)
 		}

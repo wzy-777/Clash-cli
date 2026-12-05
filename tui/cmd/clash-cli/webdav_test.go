@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/chen08209/flclash-tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
 )
 
 func writeWebDAVTestFile(t *testing.T, path, content string) {
@@ -56,7 +56,7 @@ func TestWebDAVCommands(t *testing.T) {
 	}))
 	defer server.Close()
 
-	t.Setenv("FLCLASH_WEBDAV_PASSWORD", "env-secret")
+	t.Setenv("CLASH_CLI_WEBDAV_PASSWORD", "env-secret")
 	if err := run([]string{"webdav", "set", "-url", server.URL + "/dav", "-user", "alice", "-data-dir", dataDir}); err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +108,7 @@ func TestWebDAVCommands(t *testing.T) {
 }
 
 func TestWebDAVSetRequiresCredentials(t *testing.T) {
-	t.Setenv("FLCLASH_WEBDAV_PASSWORD", "")
+	t.Setenv("CLASH_CLI_WEBDAV_PASSWORD", "")
 	tests := map[string][]string{
 		"missing password": {"webdav", "set", "-url", "https://dav.example.com/dav", "-user", "alice"},
 		"missing username": {"webdav", "set", "-url", "https://dav.example.com/dav", "-password", "secret"},
@@ -184,7 +184,7 @@ func TestBackupWebDAVCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	mu.Lock()
-	if len(paths) != 1 || paths[0] != "/dav/FlClashTUI/nightly.zip" {
+	if len(paths) != 1 || paths[0] != "/dav/ClashCLI/nightly.zip" {
 		mu.Unlock()
 		t.Fatalf("PUT paths = %v", paths)
 	}

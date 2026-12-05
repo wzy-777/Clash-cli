@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/chen08209/flclash-tui/internal/helperclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/helperclient"
 )
 
 type HelperStatus struct {
@@ -66,15 +66,15 @@ func (a *App) HelperLogs(ctx context.Context) (string, error) {
 }
 
 func HelperExecutable() (string, error) {
-	if path := os.Getenv("FLCLASH_TUI_HELPER"); path != "" {
+	if path := os.Getenv("CLASH_CLI_HELPER"); path != "" {
 		return path, nil
 	}
 	candidates := []string{
-		"/usr/lib/flclash-tui/flclash-tui-helper",
-		"/usr/local/lib/flclash-tui/flclash-tui-helper",
+		"/usr/lib/clash-cli/clash-cli-helper",
+		"/usr/local/lib/clash-cli/clash-cli-helper",
 	}
 	if executable, err := os.Executable(); err == nil {
-		candidates = append(candidates, filepath.Join(filepath.Dir(executable), "flclash-tui-helper"))
+		candidates = append(candidates, filepath.Join(filepath.Dir(executable), "clash-cli-helper"))
 	}
 	for _, candidate := range candidates {
 		info, err := os.Stat(candidate)
@@ -82,7 +82,7 @@ func HelperExecutable() (string, error) {
 			return candidate, nil
 		}
 	}
-	return "", errors.New("flclash-tui-helper not found; install the package or set FLCLASH_TUI_HELPER")
+	return "", errors.New("clash-cli-helper not found; install the package or set CLASH_CLI_HELPER")
 }
 
 func RunHelperInstall(helperPath, command string) error {

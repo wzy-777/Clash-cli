@@ -17,8 +17,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/control"
-	"github.com/chen08209/flclash-tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/control"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
 )
 
 const (
@@ -93,7 +93,7 @@ func DefaultSocketPath(dataDir string) (string, error) {
 		return "", fmt.Errorf("daemon: resolve data directory: %w", err)
 	}
 	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); usableRuntimeDir(runtimeDir) {
-		return filepath.Join(runtimeDir, "flclash-tui", SocketName), nil
+		return filepath.Join(runtimeDir, "clash-cli", SocketName), nil
 	}
 	return filepath.Join(absolute, SocketName), nil
 }

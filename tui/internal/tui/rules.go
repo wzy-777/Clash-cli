@@ -8,7 +8,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
 )
 
 const (

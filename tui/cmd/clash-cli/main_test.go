@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/control"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/control"
 )
 
 func TestSplitLeadingGlobalFlags(t *testing.T) {
@@ -199,7 +199,7 @@ func TestScriptCommandsAndProfileSelection(t *testing.T) {
 }
 
 func TestEnsureDisclaimer(t *testing.T) {
-	t.Setenv("FLCLASH_ACCEPT_DISCLAIMER", "")
+	t.Setenv("CLASH_CLI_ACCEPT_DISCLAIMER", "")
 	dir := t.TempDir()
 	if err := ensureDisclaimer(dir, false, false, strings.NewReader(""), io.Discard); err == nil ||
 		!strings.Contains(err.Error(), "disclaimer not accepted") {
@@ -224,13 +224,13 @@ func TestEnsureDisclaimer(t *testing.T) {
 }
 
 func TestEnsureDisclaimerUnattendedAcceptance(t *testing.T) {
-	t.Setenv("FLCLASH_ACCEPT_DISCLAIMER", "")
+	t.Setenv("CLASH_CLI_ACCEPT_DISCLAIMER", "")
 	flagDir := t.TempDir()
 	if err := ensureDisclaimer(flagDir, true, false, strings.NewReader(""), io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	envDir := t.TempDir()
-	t.Setenv("FLCLASH_ACCEPT_DISCLAIMER", "1")
+	t.Setenv("CLASH_CLI_ACCEPT_DISCLAIMER", "1")
 	if err := ensureDisclaimer(envDir, false, false, strings.NewReader(""), io.Discard); err != nil {
 		t.Fatal(err)
 	}

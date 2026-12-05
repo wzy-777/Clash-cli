@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const DefaultUnitName = "flclash-tui.service"
+const DefaultUnitName = "clash-cli.service"
 
 type Status struct {
 	UnitPath  string `json:"unit_path"`
@@ -74,8 +74,8 @@ func Unit(name, executable, dataDir string) string {
 		arguments = append(arguments, "--data-dir", systemdQuote(dataDir))
 	}
 	return fmt.Sprintf(`[Unit]
-Description=FlClash TUI daemon
-Documentation=https://github.com/chen08209/FlClash
+Description=Clash CLI daemon
+Documentation=https://github.com/wzy-777/Clash-cli
 After=network.target
 
 [Service]
@@ -107,7 +107,7 @@ func Install(options Options) (Status, error) {
 		return Status{}, err
 	}
 	if options.Executable == "" {
-		return Status{}, errors.New("cannot resolve the flclash-tui executable")
+		return Status{}, errors.New("cannot resolve the clash-cli executable")
 	}
 	unitPath := filepath.Join(options.UnitDir, options.UnitName)
 	if err := os.MkdirAll(options.UnitDir, 0o700); err != nil {

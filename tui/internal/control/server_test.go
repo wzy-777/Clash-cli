@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
 )
 
 func startTestServer(t *testing.T, backend Backend) *Client {

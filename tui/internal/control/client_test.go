@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
 )
 
 func TestClientCorrelatesOutOfOrderResponses(t *testing.T) {

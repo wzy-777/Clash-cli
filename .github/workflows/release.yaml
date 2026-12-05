@@ -91,7 +91,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: static-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: tui/dist/flclash-tui-*
+          path: tui/dist/clash-cli-*
           if-no-files-found: error
 
   release:

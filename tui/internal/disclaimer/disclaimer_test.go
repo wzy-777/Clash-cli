@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chen08209/flclash-tui/internal/i18n"
+	"github.com/wzy-777/Clash-cli/tui/internal/i18n"
 )
 
 func TestPrompterAcceptsAgree(t *testing.T) {
@@ -14,7 +14,7 @@ func TestPrompterAcceptsAgree(t *testing.T) {
 	if !prompter.Ask() {
 		t.Fatal("agree was declined")
 	}
-	if !strings.Contains(output.String(), "FlClash disclaimer") {
+	if !strings.Contains(output.String(), "Clash CLI disclaimer") {
 		t.Fatalf("output = %q", output.String())
 	}
 }

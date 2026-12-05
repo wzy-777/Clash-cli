@@ -44,12 +44,12 @@ use windows_sys::Win32::System::JobObjects::{
 )))]
 const LISTEN_PORT: u16 = 47890;
 #[cfg(not(target_os = "linux"))]
-const CORE_PIPE_PREFIX: &str = r"\\.\pipe\FlClashCore_";
+const CORE_PIPE_PREFIX: &str = r"\\.\pipe\ClashCLICore_";
 #[cfg(all(target_os = "linux", not(feature = "tui")))]
 const CORE_SOCKET_PREFIX: &str = "/tmp/FlClashSocket_";
 #[cfg(all(target_os = "linux", not(feature = "tui")))]
 const CORE_SOCKET_SUFFIX: &str = ".sock";
-const PROTOCOL_VERSION_HEADER: &str = "x-flclash-helper-protocol";
+const PROTOCOL_VERSION_HEADER: &str = "x-clash-cli-helper-protocol";
 const PROTOCOL_VERSION: &str = profile::PROTOCOL_VERSION;
 const EXPECTED_CORE_SHA256: &str = env!("CORE_SHA256");
 const LOG_CAPACITY: usize = 100;
@@ -404,11 +404,11 @@ fn is_allowed_core_address(address: &str) -> bool {
     !digits.is_empty() && digits.len() <= 10 && digits.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-/// `/run/user/<owner uid>/flclash-tui/core-<32 lowercase hex>.sock`: the TUI
+/// `/run/user/<owner uid>/clash-cli/core-<32 lowercase hex>.sock`: the TUI
 /// core socket lives under the owner's runtime directory, never `/tmp`.
 #[cfg(all(target_os = "linux", feature = "tui"))]
 pub(crate) fn core_socket_session(address: &str, owner_uid: u32) -> Option<&str> {
-    let prefix = format!("/run/user/{owner_uid}/flclash-tui/core-");
+    let prefix = format!("/run/user/{owner_uid}/clash-cli/core-");
     let session_id = address.strip_prefix(&prefix)?.strip_suffix(".sock")?;
     is_valid_session_id(session_id).then_some(session_id)
 }
@@ -901,7 +901,7 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
             let local_host = host.is_none_or(|host| {
                 host.parse::<warp::http::uri::Authority>()
                     .is_ok_and(|authority| {
-                        ["127.0.0.1", "localhost", "FlClashHelperService"]
+                        ["127.0.0.1", "localhost", "ClashCLIHelperService"]
                             .iter()
                             .any(|host| authority.host().eq_ignore_ascii_case(host))
                     })
@@ -1003,12 +1003,12 @@ mod tests {
     }
 
     #[cfg(not(target_os = "linux"))]
-    const ALLOWED_CORE_ADDRESS: &str = r"\\.\pipe\FlClashCore_0123456789abcdef0123456789abcdef";
+    const ALLOWED_CORE_ADDRESS: &str = r"\\.\pipe\ClashCLICore_0123456789abcdef0123456789abcdef";
     #[cfg(all(target_os = "linux", not(feature = "tui")))]
     const ALLOWED_CORE_ADDRESS: &str = "/tmp/FlClashSocket_4821.sock";
     #[cfg(all(target_os = "linux", feature = "tui"))]
     const ALLOWED_CORE_ADDRESS: &str =
-        "/run/user/4242/flclash-tui/core-0123456789abcdef0123456789abcdef.sock";
+        "/run/user/4242/clash-cli/core-0123456789abcdef0123456789abcdef.sock";
 
     fn spawn_placeholder_core() -> Child {
         #[cfg(windows)]
@@ -1084,7 +1084,7 @@ mod tests {
 
     #[tokio::test]
     async fn ping_returns_running_helper_path_for_verified_core() {
-        let response = ping_response(Ok(PathBuf::from("FlClashHelperService.exe")));
+        let response = ping_response(Ok(PathBuf::from("ClashCLIHelperService.exe")));
 
         assert_eq!(response.status(), StatusCode::OK);
         assert_eq!(
@@ -1095,7 +1095,7 @@ mod tests {
             warp::hyper::body::to_bytes(response.into_body())
                 .await
                 .unwrap(),
-            "FlClashHelperService.exe"
+            "ClashCLIHelperService.exe"
         );
     }
 
@@ -1501,7 +1501,7 @@ mod tests {
     #[test]
     fn verifies_core_sha256_in_all_build_modes() {
         let path =
-            std::env::temp_dir().join(format!("flclash-helper-core-sha256-{}", std::process::id()));
+            std::env::temp_dir().join(format!("clash-cli-helper-core-sha256-{}", std::process::id()));
         let mut file = File::create(&path).unwrap();
         file.write_all(b"test").unwrap();
         drop(file);
@@ -1608,7 +1608,7 @@ mod tests {
                     .is_none());
             }
         }
-        for host in ["127.0.0.1:47890", "localhost:47890", "FlClashHelperService"] {
+        for host in ["127.0.0.1:47890", "localhost:47890", "ClashCLIHelperService"] {
             let response = warp::test::request()
                 .path("/logs")
                 .header("host", host)
@@ -1644,20 +1644,20 @@ mod tests {
     #[test]
     fn only_accepts_random_core_pipe_namespace() {
         assert!(is_allowed_core_address(
-            r"\\.\pipe\FlClashCore_0123456789abcdef0123456789abcdef"
+            r"\\.\pipe\ClashCLICore_0123456789abcdef0123456789abcdef"
         ));
-        assert!(!is_allowed_core_address(r"\\.\pipe\FlClashCore"));
+        assert!(!is_allowed_core_address(r"\\.\pipe\ClashCLICore"));
         assert!(!is_allowed_core_address(
             r"\\.\pipe\Other_0123456789abcdef0123456789abcdef"
         ));
         assert!(!is_allowed_core_address(
-            r"\\.\pipe\FlClashCore_0123456789abcdef"
+            r"\\.\pipe\ClashCLICore_0123456789abcdef"
         ));
         assert!(!is_allowed_core_address(
-            r"\\.\pipe\FlClashCore_0123456789abcdef0123456789abcdeg"
+            r"\\.\pipe\ClashCLICore_0123456789abcdef0123456789abcdeg"
         ));
         assert!(!is_allowed_core_address(
-            r"\\.\pipe\FlClashCore_ABCDEF0123456789abcdef0123456789"
+            r"\\.\pipe\ClashCLICore_ABCDEF0123456789abcdef0123456789"
         ));
     }
 
@@ -1679,18 +1679,18 @@ mod tests {
     fn only_accepts_the_owner_tui_core_socket_namespace() {
         const SESSION: &str = "0123456789abcdef0123456789abcdef";
         let owner = 4242;
-        let allowed = format!("/run/user/{owner}/flclash-tui/core-{SESSION}.sock");
+        let allowed = format!("/run/user/{owner}/clash-cli/core-{SESSION}.sock");
 
         assert_eq!(core_socket_session(&allowed, owner), Some(SESSION));
         for rejected in [
-            format!("/run/user/1000/flclash-tui/core-{SESSION}.sock"),
-            format!("/run/user/{owner}/flclash-tui/core-0123456789abcdef.sock"),
-            format!("/run/user/{owner}/flclash-tui/core-ABCDEF0123456789abcdef0123456789.sock"),
-            format!("/run/user/{owner}/flclash-tui/core-{SESSION}"),
-            format!("/run/user/{owner}/flclash-tui/other-{SESSION}.sock"),
-            format!("/run/user/{owner}/flclash-tui/core-../x.sock"),
-            format!("/tmp/flclash-tui/core-{SESSION}.sock"),
-            format!("/run/user/{owner}/flclash-tui/core-{SESSION}.sock/x"),
+            format!("/run/user/1000/clash-cli/core-{SESSION}.sock"),
+            format!("/run/user/{owner}/clash-cli/core-0123456789abcdef.sock"),
+            format!("/run/user/{owner}/clash-cli/core-ABCDEF0123456789abcdef0123456789.sock"),
+            format!("/run/user/{owner}/clash-cli/core-{SESSION}"),
+            format!("/run/user/{owner}/clash-cli/other-{SESSION}.sock"),
+            format!("/run/user/{owner}/clash-cli/core-../x.sock"),
+            format!("/tmp/clash-cli/core-{SESSION}.sock"),
+            format!("/run/user/{owner}/clash-cli/core-{SESSION}.sock/x"),
         ] {
             assert_eq!(core_socket_session(&rejected, owner), None, "{rejected}");
         }
@@ -1702,13 +1702,13 @@ mod tests {
         const SESSION: &str = "0123456789abcdef0123456789abcdef";
         const OTHER: &str = "fedcba9876543210fedcba9876543210";
         let owner = 4242;
-        let address = format!("/run/user/{owner}/flclash-tui/core-{SESSION}.sock");
+        let address = format!("/run/user/{owner}/clash-cli/core-{SESSION}.sock");
 
         assert_eq!(core_socket_session(&address, owner), Some(SESSION));
         assert_ne!(core_socket_session(&address, owner), Some(OTHER));
         assert_ne!(
             core_socket_session(
-                &format!("/run/user/{owner}/flclash-tui/core-{OTHER}.sock"),
+                &format!("/run/user/{owner}/clash-cli/core-{OTHER}.sock"),
                 owner
             ),
             Some(SESSION)
@@ -1721,7 +1721,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let directory =
-            std::env::temp_dir().join(format!("flclash-helper-core-check-{}", std::process::id()));
+            std::env::temp_dir().join(format!("clash-cli-helper-core-check-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&directory);
         std::fs::create_dir(&directory).unwrap();
         let path = directory.join("core");

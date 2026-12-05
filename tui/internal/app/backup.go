@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/filelock"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/filelock"
 )
 
 const (
@@ -359,7 +359,7 @@ func RestoreBackup(dataDir, archivePath string) (summary RestoreSummary, err err
 	if err := os.MkdirAll(parent, 0o700); err != nil {
 		return summary, err
 	}
-	stageDir, err := os.MkdirTemp(parent, ".flclash-tui-restore-")
+	stageDir, err := os.MkdirTemp(parent, ".clash-cli-restore-")
 	if err != nil {
 		return summary, err
 	}
@@ -663,7 +663,7 @@ func mergeBackupProfiles(dataDir, archivePath string, options RestoreOptions) (s
 	if len(archive.File) > maxBackupEntries {
 		return summary, fmt.Errorf("backup contains more than %d entries", maxBackupEntries)
 	}
-	stageDir, err := os.MkdirTemp(filepath.Dir(dataDir), ".flclash-tui-merge-")
+	stageDir, err := os.MkdirTemp(filepath.Dir(dataDir), ".clash-cli-merge-")
 	if err != nil {
 		return summary, err
 	}

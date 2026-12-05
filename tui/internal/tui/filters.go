@@ -9,7 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/dlclark/regexp2"
 
-	"github.com/chen08209/flclash-tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
 )
 
 const (

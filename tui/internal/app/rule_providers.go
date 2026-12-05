@@ -9,8 +9,8 @@ import (
 
 	"core"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/customprofile"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/customprofile"
 )
 
 const maxRuleProviderBytes = 32 << 20

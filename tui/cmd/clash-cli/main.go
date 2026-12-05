@@ -22,25 +22,25 @@ import (
 
 	"core"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/control"
-	"github.com/chen08209/flclash-tui/internal/coreclient"
-	"github.com/chen08209/flclash-tui/internal/daemon"
-	"github.com/chen08209/flclash-tui/internal/daemonclient"
-	"github.com/chen08209/flclash-tui/internal/disclaimer"
-	"github.com/chen08209/flclash-tui/internal/format"
-	"github.com/chen08209/flclash-tui/internal/i18n"
-	"github.com/chen08209/flclash-tui/internal/service"
-	"github.com/chen08209/flclash-tui/internal/tui"
-	"github.com/chen08209/flclash-tui/internal/update"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/control"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/daemon"
+	"github.com/wzy-777/Clash-cli/tui/internal/daemonclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/disclaimer"
+	"github.com/wzy-777/Clash-cli/tui/internal/format"
+	"github.com/wzy-777/Clash-cli/tui/internal/i18n"
+	"github.com/wzy-777/Clash-cli/tui/internal/service"
+	"github.com/wzy-777/Clash-cli/tui/internal/tui"
+	"github.com/wzy-777/Clash-cli/tui/internal/update"
 )
 
 var version = "0.1.0"
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "flclash-tui:", err)
+		fmt.Fprintln(os.Stderr, "clash-cli:", err)
 		os.Exit(exitCode(err))
 	}
 }
@@ -106,14 +106,14 @@ func run(args []string) error {
 		case "update":
 			return runUpdate(rest[1:])
 		default:
-			return fmt.Errorf("unknown command %q (try: flclash-tui help)", rest[0])
+			return fmt.Errorf("unknown command %q (try: clash-cli help)", rest[0])
 		}
 	}
 	return runTUI(args)
 }
 
 func runTUI(args []string) error {
-	fs := flag.NewFlagSet("flclash-tui", flag.ContinueOnError)
+	fs := flag.NewFlagSet("clash-cli", flag.ContinueOnError)
 	dataDir := fs.String("data-dir", app.DefaultDataDir(), "data directory")
 	configPath := fs.String("config", "", "import and activate a local YAML profile")
 	subscription := fs.String("url", "", "import and activate a subscription URL")
@@ -206,14 +206,14 @@ func runTUIProgram(application tui.Application, start bool) error {
 
 func runProviderOption(env commandEnv, dataDir string, args []string) error {
 	if len(args) < 2 {
-		return errors.New("usage: flclash-tui profiles provider-option show|set|unset ...")
+		return errors.New("usage: clash-cli profiles provider-option show|set|unset ...")
 	}
 	command := args[0]
 	name := args[1]
 	switch command {
 	case "show":
 		if len(args) != 2 {
-			return errors.New("usage: flclash-tui profiles provider-option show <name>")
+			return errors.New("usage: clash-cli profiles provider-option show <name>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			options, err := application.ProfileProviderOptions(name)
@@ -229,7 +229,7 @@ func runProviderOption(env commandEnv, dataDir string, args []string) error {
 		})
 	case "set":
 		if len(args) < 5 {
-			return errors.New("usage: flclash-tui profiles provider-option set <name> <provider> <field> <value>")
+			return errors.New("usage: clash-cli profiles provider-option set <name> <provider> <field> <value>")
 		}
 		provider := args[2]
 		field := args[3]
@@ -247,7 +247,7 @@ func runProviderOption(env commandEnv, dataDir string, args []string) error {
 		})
 	case "unset":
 		if len(args) != 4 {
-			return errors.New("usage: flclash-tui profiles provider-option unset <name> <provider> <field>")
+			return errors.New("usage: clash-cli profiles provider-option unset <name> <provider> <field>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			if err := application.UnsetProfileProviderOption(name, args[2], args[3]); err != nil {
@@ -263,14 +263,14 @@ func runProviderOption(env commandEnv, dataDir string, args []string) error {
 
 func runProfileOverride(env commandEnv, dataDir string, args []string) error {
 	if len(args) < 2 {
-		return errors.New("usage: flclash-tui profiles override show|set|unset ...")
+		return errors.New("usage: clash-cli profiles override show|set|unset ...")
 	}
 	command := args[0]
 	name := args[1]
 	switch command {
 	case "show":
 		if len(args) > 3 {
-			return errors.New("usage: flclash-tui profiles override show <name> [section]")
+			return errors.New("usage: clash-cli profiles override show <name> [section]")
 		}
 		filter := ""
 		if len(args) == 3 {
@@ -291,7 +291,7 @@ func runProfileOverride(env commandEnv, dataDir string, args []string) error {
 		})
 	case "set":
 		if len(args) < 5 {
-			return errors.New("usage: flclash-tui profiles override set <name> <section> <key> <value>")
+			return errors.New("usage: clash-cli profiles override set <name> <section> <key> <value>")
 		}
 		section := args[2]
 		key := args[3]
@@ -309,7 +309,7 @@ func runProfileOverride(env commandEnv, dataDir string, args []string) error {
 		})
 	case "unset":
 		if len(args) != 4 {
-			return errors.New("usage: flclash-tui profiles override unset <name> <section> <key>")
+			return errors.New("usage: clash-cli profiles override unset <name> <section> <key>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			if err := application.UnsetProfileOverride(name, args[2], args[3]); err != nil {
@@ -366,7 +366,7 @@ func runProfileEdit(env commandEnv, dataDir, name string) error {
 		if err != nil {
 			return err
 		}
-		temp, err := os.CreateTemp("", "flclash-profile-*.yaml")
+		temp, err := os.CreateTemp("", "clash-cli-profile-*.yaml")
 		if err != nil {
 			return err
 		}
@@ -441,7 +441,7 @@ func runImportCustom(env commandEnv, dataDir string, args []string) error {
 	replace, rest := takeBoolFlag(rest, "yes")
 	noEdit, rest := takeBoolFlag(rest, "no-edit")
 	if len(rest) < 1 || len(rest) > 2 {
-		return errors.New("usage: flclash-tui profiles import-custom <url|path> [label] [-label name] [-yes] [-no-edit]")
+		return errors.New("usage: clash-cli profiles import-custom <url|path> [label] [-label name] [-yes] [-no-edit]")
 	}
 	if len(rest) == 2 {
 		if label != "" {
@@ -476,7 +476,7 @@ func runImportCustom(env commandEnv, dataDir string, args []string) error {
 
 func runProfilePreview(env commandEnv, dataDir string, args []string) error {
 	if len(args) != 1 {
-		return errors.New("usage: flclash-tui profiles preview <name>")
+		return errors.New("usage: clash-cli profiles preview <name>")
 	}
 	return env.withApp(dataDir, false, func(application cliApplication) error {
 		preview, err := application.PreviewProfileRuntime(args[0])
@@ -528,7 +528,7 @@ func runScripts(env commandEnv, args []string) error {
 			return err
 		}
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui scripts add <label> [-url URL] [-file PATH]")
+			return errors.New("usage: clash-cli scripts add <label> [-url URL] [-file PATH]")
 		}
 		content := app.ScriptTemplate
 		if file != "" {
@@ -551,7 +551,7 @@ func runScripts(env commandEnv, args []string) error {
 		})
 	case "show":
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui scripts show <name>")
+			return errors.New("usage: clash-cli scripts show <name>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			scripts, err := application.Scripts()
@@ -570,12 +570,12 @@ func runScripts(env commandEnv, args []string) error {
 		})
 	case "edit":
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui scripts edit <name>")
+			return errors.New("usage: clash-cli scripts edit <name>")
 		}
 		return runScriptEdit(env, dataDir, rest[1])
 	case "update":
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui scripts update <name>")
+			return errors.New("usage: clash-cli scripts update <name>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			script, err := application.FetchScript(rest[1])
@@ -588,7 +588,7 @@ func runScripts(env commandEnv, args []string) error {
 	case "delete":
 		yes, rest := takeBoolFlag(rest[1:], "yes")
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui scripts delete <name> -yes")
+			return errors.New("usage: clash-cli scripts delete <name> -yes")
 		}
 		if !yes {
 			return errors.New("refusing to delete without -yes")
@@ -615,7 +615,7 @@ func runScriptEdit(env commandEnv, dataDir, reference string) error {
 		if err != nil {
 			return err
 		}
-		temp, err := os.CreateTemp("", "flclash-script-*.js")
+		temp, err := os.CreateTemp("", "clash-cli-script-*.js")
 		if err != nil {
 			return err
 		}
@@ -668,13 +668,13 @@ func findScript(scripts []catalog.Script, reference string) (catalog.Script, err
 
 func runProfileScript(env commandEnv, dataDir string, args []string) error {
 	if len(args) < 2 {
-		return errors.New("usage: flclash-tui profiles script show|set|clear <name> [script]")
+		return errors.New("usage: clash-cli profiles script show|set|clear <name> [script]")
 	}
 	command, name := args[0], args[1]
 	switch command {
 	case "show":
 		if len(args) != 2 {
-			return errors.New("usage: flclash-tui profiles script show <name>")
+			return errors.New("usage: clash-cli profiles script show <name>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			info, err := application.ProfileExtension(name)
@@ -695,7 +695,7 @@ func runProfileScript(env commandEnv, dataDir string, args []string) error {
 		})
 	case "set":
 		if len(args) != 3 {
-			return errors.New("usage: flclash-tui profiles script set <name> <script>")
+			return errors.New("usage: clash-cli profiles script set <name> <script>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			if err := application.SetProfileScript(name, args[2]); err != nil {
@@ -706,7 +706,7 @@ func runProfileScript(env commandEnv, dataDir string, args []string) error {
 		})
 	case "clear":
 		if len(args) != 2 {
-			return errors.New("usage: flclash-tui profiles script clear <name>")
+			return errors.New("usage: clash-cli profiles script clear <name>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			if err := application.SetProfileScript(name, "-"); err != nil {
@@ -725,13 +725,13 @@ func runProfileExtend(env commandEnv, dataDir string, args []string) error {
 		args = append([]string{"show"}, args...)
 	}
 	if len(args) < 2 {
-		return errors.New("usage: flclash-tui profiles extend [show] <name> | type <name> <standard|script> | match <name> <target|-> | disable|enable <name> <rule>...")
+		return errors.New("usage: clash-cli profiles extend [show] <name> | type <name> <standard|script> | match <name> <target|-> | disable|enable <name> <rule>...")
 	}
 	command, name := args[0], args[1]
 	switch command {
 	case "show":
 		if len(args) != 2 {
-			return errors.New("usage: flclash-tui profiles extend show <name>")
+			return errors.New("usage: clash-cli profiles extend show <name>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			info, err := application.ProfileExtension(name)
@@ -758,7 +758,7 @@ func runProfileExtend(env commandEnv, dataDir string, args []string) error {
 		})
 	case "type":
 		if len(args) != 3 {
-			return errors.New("usage: flclash-tui profiles extend type <name> <standard|script>")
+			return errors.New("usage: clash-cli profiles extend type <name> <standard|script>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			if err := application.SetProfileExtend(name, args[2]); err != nil {
@@ -769,7 +769,7 @@ func runProfileExtend(env commandEnv, dataDir string, args []string) error {
 		})
 	case "match":
 		if len(args) != 3 {
-			return errors.New("usage: flclash-tui profiles extend match <name> <target|->")
+			return errors.New("usage: clash-cli profiles extend match <name> <target|->")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			if err := application.SetProfileMatchTarget(name, args[2]); err != nil {
@@ -784,7 +784,7 @@ func runProfileExtend(env commandEnv, dataDir string, args []string) error {
 		})
 	case "disable", "enable":
 		if len(args) < 3 {
-			return fmt.Errorf("usage: flclash-tui profiles extend %s <name> <rule>...", command)
+			return fmt.Errorf("usage: clash-cli profiles extend %s <name> <rule>...", command)
 		}
 		disabled := command == "disable"
 		return env.withApp(dataDir, false, func(application cliApplication) error {
@@ -807,13 +807,13 @@ func runProfileExtend(env commandEnv, dataDir string, args []string) error {
 
 func runProfileDialer(env commandEnv, dataDir string, args []string) error {
 	if len(args) < 2 {
-		return errors.New("usage: flclash-tui profiles dialer show|set|unset ...")
+		return errors.New("usage: clash-cli profiles dialer show|set|unset ...")
 	}
 	command, name := args[0], args[1]
 	switch command {
 	case "show":
 		if len(args) != 2 {
-			return errors.New("usage: flclash-tui profiles dialer show <name>")
+			return errors.New("usage: clash-cli profiles dialer show <name>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			dialers, err := application.ProfileDialers(name)
@@ -829,7 +829,7 @@ func runProfileDialer(env commandEnv, dataDir string, args []string) error {
 		})
 	case "set":
 		if len(args) != 4 {
-			return errors.New("usage: flclash-tui profiles dialer set <name> <proxy> <target>")
+			return errors.New("usage: clash-cli profiles dialer set <name> <proxy> <target>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			if err := application.SetProfileDialer(name, args[2], args[3]); err != nil {
@@ -840,7 +840,7 @@ func runProfileDialer(env commandEnv, dataDir string, args []string) error {
 		})
 	case "unset":
 		if len(args) != 3 {
-			return errors.New("usage: flclash-tui profiles dialer unset <name> <proxy>")
+			return errors.New("usage: clash-cli profiles dialer unset <name> <proxy>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			if err := application.UnsetProfileDialer(name, args[2]); err != nil {
@@ -947,7 +947,7 @@ func runProfiles(env commandEnv, args []string) error {
 	switch rest[0] {
 	case "create":
 		if len(rest) < 2 {
-			return errors.New("usage: flclash-tui profiles create <label>")
+			return errors.New("usage: clash-cli profiles create <label>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			profile, err := application.CreateCustomProfile(rest[1])
@@ -959,7 +959,7 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "show":
 		if len(rest) < 2 {
-			return errors.New("usage: flclash-tui profiles show <name>")
+			return errors.New("usage: clash-cli profiles show <name>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			profile, ok := application.FindProfile(rest[1])
@@ -981,7 +981,7 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "edit":
 		if len(rest) < 2 {
-			return errors.New("usage: flclash-tui profiles edit <name>")
+			return errors.New("usage: clash-cli profiles edit <name>")
 		}
 		return runProfileEdit(env, dataDir, rest[1])
 	case "override":
@@ -1000,7 +1000,7 @@ func runProfiles(env commandEnv, args []string) error {
 		return runImportCustom(env, dataDir, rest[1:])
 	case "import":
 		if len(rest) < 2 {
-			return errors.New("usage: flclash-tui profiles import [label=NAME] [age-key=KEY] <url|path> ...")
+			return errors.New("usage: clash-cli profiles import [label=NAME] [age-key=KEY] <url|path> ...")
 		}
 		requests, err := parseImportRequests(rest[1:])
 		if err != nil {
@@ -1037,7 +1037,7 @@ func runProfiles(env commandEnv, args []string) error {
 			return err
 		}
 		if len(updateArgs) > 0 {
-			return errors.New("usage: flclash-tui profiles update-all [-concurrency N]")
+			return errors.New("usage: clash-cli profiles update-all [-concurrency N]")
 		}
 		concurrency := 4
 		if concurrencyRaw != "" {
@@ -1072,7 +1072,7 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "move":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui profiles move <from> <to>")
+			return errors.New("usage: clash-cli profiles move <from> <to>")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			profiles, err := application.ListProfiles()
@@ -1100,7 +1100,7 @@ func runProfiles(env commandEnv, args []string) error {
 		}
 		source := strings.Join(sourceArgs, " ")
 		if strings.TrimSpace(source) == "" {
-			return errors.New("usage: flclash-tui profiles import-link <share-link>... [-label name]")
+			return errors.New("usage: clash-cli profiles import-link <share-link>... [-label name]")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			profile, err := application.ImportShareLinks(source, label)
@@ -1115,7 +1115,7 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "add-link":
 		if len(rest) < 3 {
-			return errors.New("usage: flclash-tui profiles add-link <profile> <share-link>...")
+			return errors.New("usage: clash-cli profiles add-link <profile> <share-link>...")
 		}
 		profileName := rest[1]
 		source := strings.Join(rest[2:], " ")
@@ -1133,7 +1133,7 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "rename":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui profiles rename <name> <label>")
+			return errors.New("usage: clash-cli profiles rename <name> <label>")
 		}
 		return withLocalApp(dataDir, false, func(application *app.App) error {
 			if err := application.RenameProfile(rest[1], rest[2]); err != nil {
@@ -1144,7 +1144,7 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "set-url":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui profiles set-url <name> <url | ->")
+			return errors.New("usage: clash-cli profiles set-url <name> <url | ->")
 		}
 		return withLocalApp(dataDir, false, func(application *app.App) error {
 			if err := application.SetProfileURL(rest[1], rest[2]); err != nil {
@@ -1155,7 +1155,7 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "set-age-key":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui profiles set-age-key <name> <key | ->")
+			return errors.New("usage: clash-cli profiles set-age-key <name> <key | ->")
 		}
 		return withLocalApp(dataDir, false, func(application *app.App) error {
 			if err := application.SetProfileAgeKey(rest[1], rest[2]); err != nil {
@@ -1166,7 +1166,7 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "set-auto-update":
 		if len(rest) < 3 || len(rest) > 4 {
-			return errors.New("usage: flclash-tui profiles set-auto-update <name> <on|off> [interval-hours]")
+			return errors.New("usage: clash-cli profiles set-auto-update <name> <on|off> [interval-hours]")
 		}
 		enabled, err := parseOnOff(rest[2])
 		if err != nil {
@@ -1188,35 +1188,35 @@ func runProfiles(env commandEnv, args []string) error {
 		})
 	case "rename-proxy":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui profiles rename-proxy <name> <new-name>")
+			return errors.New("usage: clash-cli profiles rename-proxy <name> <new-name>")
 		}
 		return renameWithReload(dataDir, func(application *app.App) error {
 			return application.RenameProxy(rest[1], rest[2])
 		}, rest[1], rest[2])
 	case "rename-group":
 		if len(rest) != 4 {
-			return errors.New("usage: flclash-tui profiles rename-group <profile> <group> <new-name>")
+			return errors.New("usage: clash-cli profiles rename-group <profile> <group> <new-name>")
 		}
 		return renameWithReload(dataDir, func(application *app.App) error {
 			return application.RenameGroup(rest[1], rest[2], rest[3])
 		}, rest[2], rest[3])
 	case "rename-rule-provider":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui profiles rename-rule-provider <name> <new-name>")
+			return errors.New("usage: clash-cli profiles rename-rule-provider <name> <new-name>")
 		}
 		return renameWithReload(dataDir, func(application *app.App) error {
 			return application.RenameRuleProvider(rest[1], rest[2])
 		}, rest[1], rest[2])
 	case "rename-proxy-provider":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui profiles rename-proxy-provider <name> <new-name>")
+			return errors.New("usage: clash-cli profiles rename-proxy-provider <name> <new-name>")
 		}
 		return renameWithReload(dataDir, func(application *app.App) error {
 			return application.RenameProxyProvider(rest[1], rest[2])
 		}, rest[1], rest[2])
 	case "update":
 		if len(rest) < 2 {
-			return errors.New("usage: flclash-tui profiles update <name>")
+			return errors.New("usage: clash-cli profiles update <name>")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			updated, err := application.UpdateProfile(rest[1])
@@ -1234,7 +1234,7 @@ func runProfiles(env commandEnv, args []string) error {
 	case "delete":
 		yes, rest := takeBoolFlag(rest[1:], "yes")
 		if len(rest) < 1 {
-			return errors.New("usage: flclash-tui profiles delete <name> -yes")
+			return errors.New("usage: clash-cli profiles delete <name> -yes")
 		}
 		if !yes {
 			return errors.New("refusing to delete without -yes")
@@ -1274,7 +1274,7 @@ func runProxy(env commandEnv, args []string) error {
 	switch rest[0] {
 	case "select":
 		if len(rest) < 3 {
-			return errors.New("usage: flclash-tui proxy select <group> <node>")
+			return errors.New("usage: clash-cli proxy select <group> <node>")
 		}
 		group, node := rest[1], rest[2]
 		return env.withApp(dataDir, true, func(application cliApplication) error {
@@ -1293,7 +1293,7 @@ func runProxy(env commandEnv, args []string) error {
 		})
 	case "ip":
 		if len(rest) > 2 {
-			return errors.New("usage: flclash-tui proxy ip [node]")
+			return errors.New("usage: clash-cli proxy ip [node]")
 		}
 		node := ""
 		if len(rest) == 2 {
@@ -1332,7 +1332,7 @@ func runProxy(env commandEnv, args []string) error {
 		})
 	case "services":
 		if len(rest) > 2 {
-			return errors.New("usage: flclash-tui proxy services [node]")
+			return errors.New("usage: clash-cli proxy services [node]")
 		}
 		node := ""
 		if len(rest) == 2 {
@@ -1375,7 +1375,7 @@ func runProxy(env commandEnv, args []string) error {
 		})
 	case "links":
 		if len(rest) > 2 {
-			return errors.New("usage: flclash-tui proxy links [name]")
+			return errors.New("usage: clash-cli proxy links [name]")
 		}
 		name := ""
 		if len(rest) == 2 {
@@ -1481,7 +1481,7 @@ func runRules(env commandEnv, args []string) error {
 	dataDir, rest := env.takeDataDir(args)
 	if len(rest) == 0 || rest[0] == "list" {
 		if len(rest) > 1 {
-			return errors.New("usage: flclash-tui rules list")
+			return errors.New("usage: clash-cli rules list")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			rules, err := application.Rules()
@@ -1498,7 +1498,7 @@ func runRules(env commandEnv, args []string) error {
 	switch rest[0] {
 	case "added":
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui rules added")
+			return errors.New("usage: clash-cli rules added")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			rules, err := application.AddedRules()
@@ -1513,7 +1513,7 @@ func runRules(env commandEnv, args []string) error {
 		})
 	case "add":
 		if len(rest) < 2 {
-			return errors.New("usage: flclash-tui rules add <rule>")
+			return errors.New("usage: clash-cli rules add <rule>")
 		}
 		raw := strings.Join(rest[1:], " ")
 		return env.withApp(dataDir, false, func(application cliApplication) error {
@@ -1526,7 +1526,7 @@ func runRules(env commandEnv, args []string) error {
 		})
 	case "edit":
 		if len(rest) < 3 {
-			return errors.New("usage: flclash-tui rules edit <id|position> <rule>")
+			return errors.New("usage: clash-cli rules edit <id|position> <rule>")
 		}
 		raw := strings.Join(rest[2:], " ")
 		return env.withApp(dataDir, false, func(application cliApplication) error {
@@ -1547,7 +1547,7 @@ func runRules(env commandEnv, args []string) error {
 	case "delete":
 		yes, deleteArgs := takeBoolFlag(rest[1:], "yes")
 		if len(deleteArgs) != 1 {
-			return errors.New("usage: flclash-tui rules delete <id|position> -yes")
+			return errors.New("usage: clash-cli rules delete <id|position> -yes")
 		}
 		if !yes {
 			return errors.New("refusing to delete an added rule without -yes")
@@ -1569,7 +1569,7 @@ func runRules(env commandEnv, args []string) error {
 		})
 	case "move":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui rules move <id|position> up|down")
+			return errors.New("usage: clash-cli rules move <id|position> up|down")
 		}
 		delta := 0
 		switch rest[2] {
@@ -1622,7 +1622,7 @@ func runSettings(env commandEnv, args []string) error {
 	}
 	if rest[0] == "edit" {
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui settings edit <key>")
+			return errors.New("usage: clash-cli settings edit <key>")
 		}
 		key := rest[1]
 		return env.withApp(dataDir, false, func(application cliApplication) error {
@@ -1645,7 +1645,7 @@ func runSettings(env commandEnv, args []string) error {
 		return fmt.Errorf("unknown settings command %q", rest[0])
 	}
 	if len(rest) < 3 {
-		return errors.New("usage: flclash-tui settings set <key> <value>")
+		return errors.New("usage: clash-cli settings set <key> <value>")
 	}
 	key, value := rest[1], rest[2]
 	return env.withApp(dataDir, false, func(application cliApplication) error {
@@ -1668,7 +1668,7 @@ func runFilters(env commandEnv, args []string) error {
 	switch rest[0] {
 	case "add":
 		if len(rest) < 3 {
-			return errors.New("usage: flclash-tui filters add <label> <regex>")
+			return errors.New("usage: clash-cli filters add <label> <regex>")
 		}
 		label := rest[1]
 		pattern := strings.Join(rest[2:], " ")
@@ -1689,7 +1689,7 @@ func runFilters(env commandEnv, args []string) error {
 			return err
 		}
 		if len(remaining) != 1 || (!labelSet && !patternSet) {
-			return errors.New("usage: flclash-tui filters edit <label|index> [-label new] [-regex regex]")
+			return errors.New("usage: clash-cli filters edit <label|index> [-label new] [-regex regex]")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			filters := application.GetSettings().Filters
@@ -1712,7 +1712,7 @@ func runFilters(env commandEnv, args []string) error {
 	case "delete":
 		yes, remaining := takeBoolFlag(rest[1:], "yes")
 		if len(remaining) != 1 {
-			return errors.New("usage: flclash-tui filters delete <label|index> -yes")
+			return errors.New("usage: clash-cli filters delete <label|index> -yes")
 		}
 		if !yes {
 			return errors.New("refusing to delete a filter preset without -yes")
@@ -1731,7 +1731,7 @@ func runFilters(env commandEnv, args []string) error {
 		})
 	case "move":
 		if len(rest) != 3 || (rest[2] != "up" && rest[2] != "down") {
-			return errors.New("usage: flclash-tui filters move <label|index> up|down")
+			return errors.New("usage: clash-cli filters move <label|index> up|down")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			filters := application.GetSettings().Filters
@@ -1806,7 +1806,7 @@ func settingDocument(settings app.Settings, key string) ([]byte, error) {
 }
 
 func editSettingDocument(key string, document []byte) ([]byte, error) {
-	temp, err := os.CreateTemp("", "flclash-"+key+"-*.yaml")
+	temp, err := os.CreateTemp("", "clash-cli-"+key+"-*.yaml")
 	if err != nil {
 		return nil, err
 	}
@@ -1875,7 +1875,7 @@ func runProviders(env commandEnv, args []string) error {
 	switch rest[0] {
 	case "update":
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui providers update <name>")
+			return errors.New("usage: clash-cli providers update <name>")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			if err := application.ApplyProfileForInspection(); err != nil {
@@ -1889,7 +1889,7 @@ func runProviders(env commandEnv, args []string) error {
 		})
 	case "sideload":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui providers sideload <name> <file|->")
+			return errors.New("usage: clash-cli providers sideload <name> <file|->")
 		}
 		var data []byte
 		var err error
@@ -1913,7 +1913,7 @@ func runProviders(env commandEnv, args []string) error {
 		})
 	case "preview":
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui providers preview <name>")
+			return errors.New("usage: clash-cli providers preview <name>")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			if err := application.ApplyProfileForInspection(); err != nil {
@@ -1960,7 +1960,7 @@ func runRuleProviders(env commandEnv, args []string) error {
 			return err
 		}
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui rule-providers add <label> <url> [-behavior domain|ipcidr|classical] [-format yaml|text|mrs]")
+			return errors.New("usage: clash-cli rule-providers add <label> <url> [-behavior domain|ipcidr|classical] [-format yaml|text|mrs]")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			provider, err := application.AddRuleProvider(rest[0], rest[1], behavior, format)
@@ -1972,7 +1972,7 @@ func runRuleProviders(env commandEnv, args []string) error {
 		})
 	case "import":
 		if len(rest) != 3 {
-			return errors.New("usage: flclash-tui rule-providers import <label> <path>")
+			return errors.New("usage: clash-cli rule-providers import <label> <path>")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			provider, err := application.AddRuleProviderFile(rest[1], rest[2])
@@ -2000,7 +2000,7 @@ func runRuleProviders(env commandEnv, args []string) error {
 			return err
 		}
 		if len(rest) != 1 || (!labelSet && !urlSet && !behaviorSet && !formatSet) {
-			return errors.New("usage: flclash-tui rule-providers edit <label> [-label new] [-url url] [-behavior b] [-format f]")
+			return errors.New("usage: clash-cli rule-providers edit <label> [-label new] [-url url] [-behavior b] [-format f]")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			providers, err := application.RuleProviders()
@@ -2036,7 +2036,7 @@ func runRuleProviders(env commandEnv, args []string) error {
 	case "remove":
 		yes, rest := takeBoolFlag(rest[1:], "yes")
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui rule-providers remove <label> -yes")
+			return errors.New("usage: clash-cli rule-providers remove <label> -yes")
 		}
 		if !yes {
 			return errors.New("refusing to remove a rule provider without -yes")
@@ -2050,7 +2050,7 @@ func runRuleProviders(env commandEnv, args []string) error {
 		})
 	case "move":
 		if len(rest) != 3 || (rest[2] != "up" && rest[2] != "down") {
-			return errors.New("usage: flclash-tui rule-providers move <label> up|down")
+			return errors.New("usage: clash-cli rule-providers move <label> up|down")
 		}
 		delta := 1
 		if rest[2] == "up" {
@@ -2065,7 +2065,7 @@ func runRuleProviders(env commandEnv, args []string) error {
 		})
 	case "sync":
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui rule-providers sync <label>")
+			return errors.New("usage: clash-cli rule-providers sync <label>")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			provider, err := application.SyncRuleProvider(rest[1])
@@ -2077,7 +2077,7 @@ func runRuleProviders(env commandEnv, args []string) error {
 		})
 	case "preview":
 		if len(rest) != 2 {
-			return errors.New("usage: flclash-tui rule-providers preview <label>")
+			return errors.New("usage: clash-cli rule-providers preview <label>")
 		}
 		return env.withApp(dataDir, true, func(application cliApplication) error {
 			text, err := application.PreviewRuleProvider(rest[1])
@@ -2098,7 +2098,7 @@ func runRuleProviders(env commandEnv, args []string) error {
 func runGeo(env commandEnv, args []string) error {
 	dataDir, rest := env.takeDataDir(args)
 	if len(rest) == 0 || rest[0] != "update" {
-		return errors.New("usage: flclash-tui geo update [MMDB|ASN|GEOIP|GEOSITE]")
+		return errors.New("usage: clash-cli geo update [MMDB|ASN|GEOIP|GEOSITE]")
 	}
 	resources := app.GeoResources
 	if len(rest) == 2 {
@@ -2108,7 +2108,7 @@ func runGeo(env commandEnv, args []string) error {
 		}
 		resources = []string{resource}
 	} else if len(rest) > 2 {
-		return errors.New("usage: flclash-tui geo update [MMDB|ASN|GEOIP|GEOSITE]")
+		return errors.New("usage: clash-cli geo update [MMDB|ASN|GEOIP|GEOSITE]")
 	}
 	return withLocalApp(dataDir, true, func(application *app.App) error {
 		for _, resource := range resources {
@@ -2166,7 +2166,7 @@ func runBackup(env commandEnv, args []string) error {
 	webdavMode, rest := takeBoolFlag(rest, "webdav")
 	if webdavMode {
 		if len(rest) > 1 {
-			return errors.New("usage: flclash-tui backup --webdav [-remote <file>] [archive-path]")
+			return errors.New("usage: clash-cli backup --webdav [-remote <file>] [archive-path]")
 		}
 		archivePath := ""
 		if len(rest) == 1 {
@@ -2188,7 +2188,7 @@ func runBackup(env commandEnv, args []string) error {
 		return errors.New("-remote requires --webdav")
 	}
 	if len(rest) != 1 {
-		return errors.New("usage: flclash-tui backup [--webdav [-remote <file>]] [archive-path]")
+		return errors.New("usage: clash-cli backup [--webdav [-remote <file>]] [archive-path]")
 	}
 	archivePath, err := filepath.Abs(rest[0])
 	if err != nil {
@@ -2229,7 +2229,7 @@ func runRestore(env commandEnv, args []string) error {
 	}
 	if webdavMode {
 		if len(rest) > 1 {
-			return errors.New("usage: flclash-tui restore --webdav [-remote <file>] [-profiles-only] [-strategy compatible|override] -yes [archive-path]")
+			return errors.New("usage: clash-cli restore --webdav [-remote <file>] [-profiles-only] [-strategy compatible|override] -yes [archive-path]")
 		}
 		archivePath := ""
 		if len(rest) == 1 {
@@ -2250,7 +2250,7 @@ func runRestore(env commandEnv, args []string) error {
 		return errors.New("-remote requires --webdav")
 	}
 	if len(rest) != 1 {
-		return errors.New("usage: flclash-tui restore [-profiles-only] [-strategy compatible|override] <path> -yes")
+		return errors.New("usage: clash-cli restore [-profiles-only] [-strategy compatible|override] <path> -yes")
 	}
 	archivePath, err := filepath.Abs(rest[0])
 	if err != nil {
@@ -2292,7 +2292,7 @@ func runUpdateCheck(args []string) error {
 		}
 		return err
 	}
-	client := update.Client{Repository: *repo, UserAgent: "flclash-tui/" + *current}
+	client := update.Client{Repository: *repo, UserAgent: "clash-cli/" + *current}
 	release, err := client.Latest(context.Background())
 	if err != nil {
 		return fmt.Errorf("check for updates: %w", err)
@@ -2332,13 +2332,13 @@ func runUpdateDownload(args []string) error {
 		}
 		return err
 	}
-	client := update.Client{Repository: *repo, UserAgent: "flclash-tui/" + *current}
+	client := update.Client{Repository: *repo, UserAgent: "clash-cli/" + *current}
 	release, err := client.Latest(context.Background())
 	if err != nil {
 		return fmt.Errorf("check for updates: %w", err)
 	}
 	if !*force && !update.HasUpdate(*current, release.TagName) {
-		fmt.Printf("flclash-tui %s is current (latest %s)\n", *current, release.TagName)
+		fmt.Printf("clash-cli %s is current (latest %s)\n", *current, release.TagName)
 		return nil
 	}
 	name := strings.TrimSpace(*assetName)
@@ -2382,7 +2382,7 @@ func runDaemon(env commandEnv, args []string) error {
 	startCore, rest := takeBoolFlag(rest, "start")
 	acceptDisclaimer, rest := takeBoolFlag(rest, "accept-disclaimer")
 	if len(rest) == 0 {
-		return errors.New("usage: flclash-tui daemon run|status|stop|install-service|uninstall-service|service-status [-socket path] [-start]")
+		return errors.New("usage: clash-cli daemon run|status|stop|install-service|uninstall-service|service-status [-socket path] [-start]")
 	}
 	switch rest[0] {
 	case "install-service", "uninstall-service", "service-status":
@@ -2434,7 +2434,7 @@ func runDaemon(env commandEnv, args []string) error {
 		}
 	case "run":
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui daemon run [-socket path] [-start] [-accept-disclaimer]")
+			return errors.New("usage: clash-cli daemon run [-socket path] [-start] [-accept-disclaimer]")
 		}
 		if err := ensureDisclaimer(dataDir, acceptDisclaimer, false, os.Stdin, os.Stdout); err != nil {
 			return err
@@ -2481,7 +2481,7 @@ func runDaemon(env commandEnv, args []string) error {
 			return fmt.Errorf("-start and -accept-disclaimer are not valid with daemon %s", rest[0])
 		}
 		if len(rest) != 1 {
-			return fmt.Errorf("usage: flclash-tui daemon %s [-socket path]", rest[0])
+			return fmt.Errorf("usage: clash-cli daemon %s [-socket path]", rest[0])
 		}
 		path, err := resolveDaemonSocket(dataDir, socketPath)
 		if err != nil {
@@ -2545,12 +2545,12 @@ func resolveDaemonSocket(dataDir, override string) (string, error) {
 func runHelper(env commandEnv, args []string) error {
 	dataDir, rest := env.takeDataDir(args)
 	if len(rest) == 0 {
-		return errors.New("usage: flclash-tui helper status|logs|install|uninstall")
+		return errors.New("usage: clash-cli helper status|logs|install|uninstall")
 	}
 	switch rest[0] {
 	case "status":
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui helper status")
+			return errors.New("usage: clash-cli helper status")
 		}
 		return withLocalApp(dataDir, false, func(application *app.App) error {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -2568,7 +2568,7 @@ func runHelper(env commandEnv, args []string) error {
 		})
 	case "logs":
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui helper logs")
+			return errors.New("usage: clash-cli helper logs")
 		}
 		return withLocalApp(dataDir, false, func(application *app.App) error {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -2585,7 +2585,7 @@ func runHelper(env commandEnv, args []string) error {
 		})
 	case "install", "uninstall":
 		if len(rest) != 1 {
-			return fmt.Errorf("usage: flclash-tui helper %s", rest[0])
+			return fmt.Errorf("usage: clash-cli helper %s", rest[0])
 		}
 		helperPath, err := app.HelperExecutable()
 		if err != nil {
@@ -2600,12 +2600,12 @@ func runHelper(env commandEnv, args []string) error {
 func runWebDAV(env commandEnv, args []string) error {
 	dataDir, rest := env.takeDataDir(args)
 	if len(rest) == 0 {
-		return errors.New("usage: flclash-tui webdav show|set|test")
+		return errors.New("usage: clash-cli webdav show|set|test")
 	}
 	switch rest[0] {
 	case "show":
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui webdav show")
+			return errors.New("usage: clash-cli webdav show")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			settings, err := application.WebDAVSettings()
@@ -2619,7 +2619,7 @@ func runWebDAV(env commandEnv, args []string) error {
 		return runWebDAVSet(env, dataDir, rest[1:])
 	case "test":
 		if len(rest) != 1 {
-			return errors.New("usage: flclash-tui webdav test")
+			return errors.New("usage: clash-cli webdav test")
 		}
 		return env.withApp(dataDir, false, func(application cliApplication) error {
 			settings, err := application.WebDAVSettings()
@@ -2657,13 +2657,13 @@ func runWebDAVSet(env commandEnv, dataDir string, args []string) error {
 		return fmt.Errorf("unexpected webdav set argument %q", rest[0])
 	}
 	if !urlSet || strings.TrimSpace(urlValue) == "" || !userSet || strings.TrimSpace(userValue) == "" {
-		return errors.New("usage: flclash-tui webdav set -url <url> -user <user> [-password <pass>] [-path <remote-dir>]")
+		return errors.New("usage: clash-cli webdav set -url <url> -user <user> [-password <pass>] [-path <remote-dir>]")
 	}
 	if !passwordSet {
-		passwordValue = os.Getenv("FLCLASH_WEBDAV_PASSWORD")
+		passwordValue = os.Getenv("CLASH_CLI_WEBDAV_PASSWORD")
 	}
 	if passwordValue == "" {
-		return errors.New("missing webdav password: pass -password or set FLCLASH_WEBDAV_PASSWORD")
+		return errors.New("missing webdav password: pass -password or set CLASH_CLI_WEBDAV_PASSWORD")
 	}
 	return env.withApp(dataDir, false, func(application cliApplication) error {
 		remotePath := app.DefaultWebDAVRemotePath
@@ -2973,99 +2973,99 @@ func takeStringFlag(args []string, name string) (string, bool, []string, error) 
 
 func printUsage() {
 	fmt.Println(`Usage:
-  flclash-tui [flags]                         start the TUI
-  flclash-tui profiles list
-  flclash-tui profiles import [label=NAME] [age-key=KEY] <url|path> ...
-  flclash-tui profiles import-link <share-link>... [-label name]
-  flclash-tui profiles add-link <profile> <share-link>...
-  flclash-tui profiles create <label>
-  flclash-tui profiles show <name>
-  flclash-tui profiles edit <name>
-  flclash-tui profiles move <from> <to>
-  flclash-tui profiles rename <name> <label>
-  flclash-tui profiles set-url <name> <url | ->
-  flclash-tui profiles set-age-key <name> <key | ->
-  flclash-tui profiles set-auto-update <name> <on|off> [interval-hours]
-  flclash-tui profiles rename-proxy <name> <new-name>
-  flclash-tui profiles rename-group <profile> <group> <new-name>
-  flclash-tui profiles rename-rule-provider <name> <new-name>
-  flclash-tui profiles rename-proxy-provider <name> <new-name>
-  flclash-tui profiles override show <name> [section]
-  flclash-tui profiles override set <name> <section> <key> <value>
-  flclash-tui profiles override unset <name> <section> <key>
-  flclash-tui profiles provider-option show <name>
-  flclash-tui profiles provider-option set <name> <provider> <field> <value>
-  flclash-tui profiles provider-option unset <name> <provider> <field>
-  flclash-tui profiles import-custom <url|path> [label] [-label name] [-yes] [-no-edit]
-  flclash-tui profiles preview <name>
-  flclash-tui profiles extend show <name>
-  flclash-tui profiles extend type <name> <standard|script>
-  flclash-tui profiles extend match <name> <target|->
-  flclash-tui profiles extend disable|enable <name> <rule>...
-  flclash-tui profiles script show <name>
-  flclash-tui profiles script set <name> <script>
-  flclash-tui profiles script clear <name>
-  flclash-tui profiles dialer show <name>
-  flclash-tui profiles dialer set <name> <proxy> <target>
-  flclash-tui profiles dialer unset <name> <proxy>
-  flclash-tui profiles use <name>
-  flclash-tui profiles update <name>
-  flclash-tui profiles update-all [-concurrency N]
-  flclash-tui profiles delete <name> -yes
-  flclash-tui proxy list [group]
-  flclash-tui proxy select <group> <node>
-  flclash-tui proxy ip [node]
-  flclash-tui proxy services [node]
-  flclash-tui proxy links [name]
-  flclash-tui providers list
-  flclash-tui providers update <name>
-  flclash-tui providers sideload <name> <file|->
-  flclash-tui providers preview <name>
-  flclash-tui rule-providers list
-  flclash-tui rule-providers add <label> <url> [-behavior b] [-format f]
-  flclash-tui rule-providers import <label> <path>
-  flclash-tui rule-providers edit <label> [-label new] [-url url] [-behavior b] [-format f]
-  flclash-tui rule-providers move <label> up|down
-  flclash-tui rule-providers remove <label> -yes
-  flclash-tui rule-providers sync <label>
-  flclash-tui rule-providers preview <label>
-  flclash-tui geo update [MMDB|ASN|GEOIP|GEOSITE]
-  flclash-tui rules list
-  flclash-tui rules added
-  flclash-tui rules add <rule>
-  flclash-tui rules edit <id|position> <rule>
-  flclash-tui rules delete <id|position> -yes
-  flclash-tui rules move <id|position> up|down
-  flclash-tui scripts list
-  flclash-tui scripts add <label> [-url URL] [-file PATH]
-  flclash-tui scripts show <name>
-  flclash-tui scripts edit <name>
-  flclash-tui scripts update <name>
-  flclash-tui scripts delete <name> -yes
-  flclash-tui settings show
-  flclash-tui settings set <key> <value>
-  flclash-tui filters list
-  flclash-tui filters add <label> <regex>
-  flclash-tui filters edit <label|index> [-label new] [-regex regex]
-  flclash-tui filters delete <label|index> -yes
-  flclash-tui filters move <label|index> up|down
-  flclash-tui webdav show
-  flclash-tui webdav set -url <url> -user <user> [-password <pass>] [-path <remote-dir>]
-  flclash-tui webdav test
-  flclash-tui helper status|logs|install|uninstall
-  flclash-tui daemon run [-socket path] [-start] [-accept-disclaimer]
-  flclash-tui daemon status|stop [-socket path]
-  flclash-tui daemon install-service|uninstall-service|service-status [-unit name] [-accept-disclaimer]
-  flclash-tui backup [--webdav [-remote <file>]] [archive-path]
-  flclash-tui restore [--webdav [-remote <file>]] [-profiles-only] [-strategy compatible|override] <archive-path> -yes
-  flclash-tui check [-config file|-url url] [-accept-disclaimer]
-  flclash-tui update check [-current version] [-repo owner/name]
-  flclash-tui update download [-asset name] [-o path] [-no-verify] [-force]
-  flclash-tui version
+  clash-cli [flags]                         start the TUI
+  clash-cli profiles list
+  clash-cli profiles import [label=NAME] [age-key=KEY] <url|path> ...
+  clash-cli profiles import-link <share-link>... [-label name]
+  clash-cli profiles add-link <profile> <share-link>...
+  clash-cli profiles create <label>
+  clash-cli profiles show <name>
+  clash-cli profiles edit <name>
+  clash-cli profiles move <from> <to>
+  clash-cli profiles rename <name> <label>
+  clash-cli profiles set-url <name> <url | ->
+  clash-cli profiles set-age-key <name> <key | ->
+  clash-cli profiles set-auto-update <name> <on|off> [interval-hours]
+  clash-cli profiles rename-proxy <name> <new-name>
+  clash-cli profiles rename-group <profile> <group> <new-name>
+  clash-cli profiles rename-rule-provider <name> <new-name>
+  clash-cli profiles rename-proxy-provider <name> <new-name>
+  clash-cli profiles override show <name> [section]
+  clash-cli profiles override set <name> <section> <key> <value>
+  clash-cli profiles override unset <name> <section> <key>
+  clash-cli profiles provider-option show <name>
+  clash-cli profiles provider-option set <name> <provider> <field> <value>
+  clash-cli profiles provider-option unset <name> <provider> <field>
+  clash-cli profiles import-custom <url|path> [label] [-label name] [-yes] [-no-edit]
+  clash-cli profiles preview <name>
+  clash-cli profiles extend show <name>
+  clash-cli profiles extend type <name> <standard|script>
+  clash-cli profiles extend match <name> <target|->
+  clash-cli profiles extend disable|enable <name> <rule>...
+  clash-cli profiles script show <name>
+  clash-cli profiles script set <name> <script>
+  clash-cli profiles script clear <name>
+  clash-cli profiles dialer show <name>
+  clash-cli profiles dialer set <name> <proxy> <target>
+  clash-cli profiles dialer unset <name> <proxy>
+  clash-cli profiles use <name>
+  clash-cli profiles update <name>
+  clash-cli profiles update-all [-concurrency N]
+  clash-cli profiles delete <name> -yes
+  clash-cli proxy list [group]
+  clash-cli proxy select <group> <node>
+  clash-cli proxy ip [node]
+  clash-cli proxy services [node]
+  clash-cli proxy links [name]
+  clash-cli providers list
+  clash-cli providers update <name>
+  clash-cli providers sideload <name> <file|->
+  clash-cli providers preview <name>
+  clash-cli rule-providers list
+  clash-cli rule-providers add <label> <url> [-behavior b] [-format f]
+  clash-cli rule-providers import <label> <path>
+  clash-cli rule-providers edit <label> [-label new] [-url url] [-behavior b] [-format f]
+  clash-cli rule-providers move <label> up|down
+  clash-cli rule-providers remove <label> -yes
+  clash-cli rule-providers sync <label>
+  clash-cli rule-providers preview <label>
+  clash-cli geo update [MMDB|ASN|GEOIP|GEOSITE]
+  clash-cli rules list
+  clash-cli rules added
+  clash-cli rules add <rule>
+  clash-cli rules edit <id|position> <rule>
+  clash-cli rules delete <id|position> -yes
+  clash-cli rules move <id|position> up|down
+  clash-cli scripts list
+  clash-cli scripts add <label> [-url URL] [-file PATH]
+  clash-cli scripts show <name>
+  clash-cli scripts edit <name>
+  clash-cli scripts update <name>
+  clash-cli scripts delete <name> -yes
+  clash-cli settings show
+  clash-cli settings set <key> <value>
+  clash-cli filters list
+  clash-cli filters add <label> <regex>
+  clash-cli filters edit <label|index> [-label new] [-regex regex]
+  clash-cli filters delete <label|index> -yes
+  clash-cli filters move <label|index> up|down
+  clash-cli webdav show
+  clash-cli webdav set -url <url> -user <user> [-password <pass>] [-path <remote-dir>]
+  clash-cli webdav test
+  clash-cli helper status|logs|install|uninstall
+  clash-cli daemon run [-socket path] [-start] [-accept-disclaimer]
+  clash-cli daemon status|stop [-socket path]
+  clash-cli daemon install-service|uninstall-service|service-status [-unit name] [-accept-disclaimer]
+  clash-cli backup [--webdav [-remote <file>]] [archive-path]
+  clash-cli restore [--webdav [-remote <file>]] [-profiles-only] [-strategy compatible|override] <archive-path> -yes
+  clash-cli check [-config file|-url url] [-accept-disclaimer]
+  clash-cli update check [-current version] [-repo owner/name]
+  clash-cli update download [-asset name] [-o path] [-no-verify] [-force]
+  clash-cli version
 
 Global flags before a data command:
-  flclash-tui [--attach|--daemon-socket path] profiles list
-  flclash-tui [--attach|--daemon-socket path] settings show
+  clash-cli [--attach|--daemon-socket path] profiles list
+  clash-cli [--attach|--daemon-socket path] settings show
 
 Flags:
   -data-dir path    data directory (default ` + app.DefaultDataDir() + `)
@@ -3079,11 +3079,11 @@ Flags:
   -version          print version and exit
 
 Environment:
-  FLCLASH_WEBDAV_PASSWORD   password for 'webdav set' when -password is omitted
-  FLCLASH_ACCEPT_DISCLAIMER set to 1 to accept the disclaimer non-interactively
-  FLCLASH_TUI_CORE          privileged core binary (default /usr/lib/flclash-tui/flclash-tui-core)
-  FLCLASH_TUI_HELPER        helper binary for 'helper install'
-  FLCLASH_TUI_HELPER_SOCKET helper socket (default /run/flclash-tui/helper.sock)
+  CLASH_CLI_WEBDAV_PASSWORD   password for 'webdav set' when -password is omitted
+  CLASH_CLI_ACCEPT_DISCLAIMER set to 1 to accept the disclaimer non-interactively
+  CLASH_CLI_CORE          privileged core binary (default /usr/lib/clash-cli/clash-cli-core)
+  CLASH_CLI_HELPER        helper binary for 'helper install'
+  CLASH_CLI_HELPER_SOCKET helper socket (default /run/clash-cli/helper.sock)
 
 Settings keys:
   mixed-port, http-port, socks-port, redir-port, tproxy-port,
@@ -3131,12 +3131,12 @@ func ensureDisclaimer(dataDir string, acceptedByFlag, interactive bool, in io.Re
 	if settings.AcceptedDisclaimerVersion >= app.DisclaimerVersion {
 		return nil
 	}
-	if acceptedByFlag || os.Getenv("FLCLASH_ACCEPT_DISCLAIMER") == "1" {
+	if acceptedByFlag || os.Getenv("CLASH_CLI_ACCEPT_DISCLAIMER") == "1" {
 		_, err := app.AcceptDisclaimer(dataDir, "")
 		return err
 	}
 	if !interactive {
-		return errors.New("disclaimer not accepted; run flclash-tui once interactively, pass -accept-disclaimer, or set FLCLASH_ACCEPT_DISCLAIMER=1")
+		return errors.New("disclaimer not accepted; run clash-cli once interactively, pass -accept-disclaimer, or set CLASH_CLI_ACCEPT_DISCLAIMER=1")
 	}
 	prompter := disclaimer.Prompter{In: in, Out: out, Language: i18n.Resolve(settings.Language)}
 	if !prompter.Ask() {

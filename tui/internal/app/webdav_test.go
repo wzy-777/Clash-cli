@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/webdav"
+	"github.com/wzy-777/Clash-cli/tui/internal/webdav"
 )
 
 func testWebDAVSettings(serverURL string) WebDAVSettings {
@@ -26,7 +26,7 @@ func testWebDAVSettings(serverURL string) WebDAVSettings {
 		URL:        serverURL + "/dav",
 		Username:   "user",
 		Password:   "secret",
-		RemotePath: "FlClashTUI",
+		RemotePath: "ClashCLI",
 	}
 }
 
@@ -103,7 +103,7 @@ func TestWebDAVSettingsValidation(t *testing.T) {
 		URL:        "https://dav.example.com/dav",
 		Username:   "alice",
 		Password:   "secret",
-		RemotePath: "FlClashTUI",
+		RemotePath: "ClashCLI",
 	}
 	if err := valid.Validate(); err != nil {
 		t.Fatalf("valid settings rejected: %v", err)
@@ -274,17 +274,17 @@ func TestWebDAVBackupUploadsArchive(t *testing.T) {
 	if summary.Profiles != 1 {
 		t.Fatalf("profiles = %d, want 1", summary.Profiles)
 	}
-	wantPath := server.URL + "/dav/FlClashTUI/flclash-tui-backup.zip"
+	wantPath := server.URL + "/dav/ClashCLI/clash-cli-backup.zip"
 	if summary.Path != wantPath {
 		t.Fatalf("summary path = %q, want %q", summary.Path, wantPath)
 	}
 
 	mu.Lock()
 	defer mu.Unlock()
-	if mkcolPath != "/dav/FlClashTUI/" {
+	if mkcolPath != "/dav/ClashCLI/" {
 		t.Fatalf("MKCOL path = %q", mkcolPath)
 	}
-	if putPath != "/dav/FlClashTUI/flclash-tui-backup.zip" {
+	if putPath != "/dav/ClashCLI/clash-cli-backup.zip" {
 		t.Fatalf("PUT path = %q", putPath)
 	}
 	if contentType != "application/octet-stream" {
@@ -393,7 +393,7 @@ func TestWebDAVRestoreDownloadsArchive(t *testing.T) {
 	if summary.Profiles != 1 {
 		t.Fatalf("profiles = %d, want 1", summary.Profiles)
 	}
-	wantPath := server.URL + "/dav/FlClashTUI/flclash-tui-backup.zip"
+	wantPath := server.URL + "/dav/ClashCLI/clash-cli-backup.zip"
 	if summary.Path != wantPath {
 		t.Fatalf("summary path = %q, want %q", summary.Path, wantPath)
 	}
@@ -409,7 +409,7 @@ func TestWebDAVRestoreDownloadsArchive(t *testing.T) {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	if getPath != "/dav/FlClashTUI/flclash-tui-backup.zip" {
+	if getPath != "/dav/ClashCLI/clash-cli-backup.zip" {
 		t.Fatalf("GET path = %q", getPath)
 	}
 	if user != "user" || password != "secret" {

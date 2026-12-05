@@ -1,4 +1,4 @@
-// Package helperclient talks to the FlClash TUI privileged helper over its
+// Package helperclient talks to the Clash CLI privileged helper over its
 // Unix socket HTTP API.
 package helperclient
 
@@ -22,20 +22,20 @@ import (
 )
 
 const (
-	DefaultSocketPath = "/run/flclash-tui/helper.sock"
+	DefaultSocketPath = "/run/clash-cli/helper.sock"
 	ProtocolVersion   = "7"
 )
 
 const (
-	corePathEnv       = "FLCLASH_TUI_CORE"
-	defaultCorePath   = "/usr/lib/flclash-tui/flclash-tui-core"
+	corePathEnv       = "CLASH_CLI_CORE"
+	defaultCorePath   = "/usr/lib/clash-cli/clash-cli-core"
 	defaultTimeout    = 30 * time.Second
 	maxResponseBytes  = 1 << 20
 	maxSnippetBytes   = 200
 	maxDrainRemainder = 64 << 10
-	userAgent         = "flclash-tui/0.1"
-	protocolHeader    = "x-flclash-helper-protocol"
-	helperBaseURL     = "http://FlClashHelperService"
+	userAgent         = "clash-cli/0.1"
+	protocolHeader    = "x-clash-cli-helper-protocol"
+	helperBaseURL     = "http://ClashCLIHelperService"
 	jsonContentType   = "application/json"
 )
 
@@ -154,14 +154,14 @@ func DefaultCorePath() (string, error) {
 func corePathCandidates() []string {
 	candidates := []string{
 		defaultCorePath,
-		"/usr/local/lib/flclash-tui/flclash-tui-core",
+		"/usr/local/lib/clash-cli/clash-cli-core",
 	}
 	if executable, err := os.Executable(); err == nil {
 		directory := filepath.Dir(executable)
 		candidates = append(candidates,
-			filepath.Join(directory, "flclash-tui-core"),
-			filepath.Join(directory, "lib", "flclash-tui", "flclash-tui-core"),
-			filepath.Join(directory, "..", "lib", "flclash-tui", "flclash-tui-core"),
+			filepath.Join(directory, "clash-cli-core"),
+			filepath.Join(directory, "lib", "clash-cli", "clash-cli-core"),
+			filepath.Join(directory, "..", "lib", "clash-cli", "clash-cli-core"),
 		)
 	}
 	return candidates

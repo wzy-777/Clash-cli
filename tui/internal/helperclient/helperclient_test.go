@@ -22,7 +22,7 @@ import (
 
 const (
 	testSessionID = "0123456789abcdef0123456789abcdef"
-	testAddress   = "/run/user/4242/flclash-tui/core-" + testSessionID + ".sock"
+	testAddress   = "/run/user/4242/clash-cli/core-" + testSessionID + ".sock"
 )
 
 var testCoreBytes = []byte("test core executable")
@@ -106,7 +106,7 @@ func writeJSON(t *testing.T, w http.ResponseWriter, status int, value any) {
 }
 
 func TestPingSendsCoreDigestAndReturnsHelperPath(t *testing.T) {
-	const helperPath = "/usr/lib/flclash-tui/flclash-tui-helper"
+	const helperPath = "/usr/lib/clash-cli/clash-cli-helper"
 	wantDigest := testCoreSHA(t)
 	var requests atomic.Int64
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
@@ -123,8 +123,8 @@ func TestPingSendsCoreDigestAndReturnsHelperPath(t *testing.T) {
 		if got := r.Header.Get("User-Agent"); got != userAgent {
 			t.Errorf("User-Agent = %q, want %q", got, userAgent)
 		}
-		if got := r.Host; got != "FlClashHelperService" {
-			t.Errorf("Host = %q, want FlClashHelperService", got)
+		if got := r.Host; got != "ClashCLIHelperService" {
+			t.Errorf("Host = %q, want ClashCLIHelperService", got)
 		}
 		w.Header().Set(protocolHeader, ProtocolVersion)
 		_, _ = io.WriteString(w, helperPath+"\n")
@@ -145,7 +145,7 @@ func TestPingSendsCoreDigestAndReturnsHelperPath(t *testing.T) {
 func TestPingRejectsProtocolHeaderMismatch(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set(protocolHeader, "6")
-		_, _ = io.WriteString(w, "/usr/lib/flclash-tui/flclash-tui-helper")
+		_, _ = io.WriteString(w, "/usr/lib/clash-cli/clash-cli-helper")
 	}, nil)
 
 	_, err := client.Ping(context.Background())
@@ -242,10 +242,10 @@ func TestStartRejectsInvalidArgumentsWithoutSending(t *testing.T) {
 		{"short session", testSessionID[:31], testAddress, "invalidSessionId"},
 		{"non-hex session", "g" + testSessionID[1:], testAddress, "invalidSessionId"},
 		{"empty session", "", testAddress, "invalidSessionId"},
-		{"relative address", testSessionID, "run/flclash-tui/core.sock", "invalidAddress"},
+		{"relative address", testSessionID, "run/clash-cli/core.sock", "invalidAddress"},
 		{"empty address", testSessionID, "", "invalidAddress"},
 		{"root address", testSessionID, "/", "invalidAddress"},
-		{"unclean address", testSessionID, "/run//user/4242/flclash-tui/core-" + testSessionID + ".sock", "invalidAddress"},
+		{"unclean address", testSessionID, "/run//user/4242/clash-cli/core-" + testSessionID + ".sock", "invalidAddress"},
 		{"nul address", testSessionID, testAddress + "\x00", "invalidAddress"},
 	}
 	for _, testCase := range cases {

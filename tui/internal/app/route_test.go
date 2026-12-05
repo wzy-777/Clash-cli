@@ -8,7 +8,7 @@ import (
 
 	"core"
 
-	"github.com/chen08209/flclash-tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
 )
 
 type routeTestBackend struct {

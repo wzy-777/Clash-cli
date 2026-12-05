@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
 )
 
 func TestImportProfileCreatesOneCatalogEntry(t *testing.T) {

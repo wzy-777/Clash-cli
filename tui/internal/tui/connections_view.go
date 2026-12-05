@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/format"
+	"github.com/wzy-777/Clash-cli/tui/internal/format"
 )
 
 // The terminal client has no MITM capture yet, so MITM rows stay out of the

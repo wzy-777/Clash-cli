@@ -11,7 +11,7 @@ func TestSeedGeoDataCopiesMissingAssets(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(assets, "GEOIP.metadb"), []byte("asset-db"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("FLCLASH_TUI_GEO_DIR", assets)
+	t.Setenv("CLASH_CLI_GEO_DIR", assets)
 
 	application, err := New(t.TempDir())
 	if err != nil {
@@ -35,7 +35,7 @@ func TestSeedGeoDataKeepsExistingFiles(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(assets, "GEOIP.dat"), []byte("asset-db"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("FLCLASH_TUI_GEO_DIR", assets)
+	t.Setenv("CLASH_CLI_GEO_DIR", assets)
 
 	application, err := New(t.TempDir())
 	if err != nil {
@@ -59,7 +59,7 @@ func TestSeedGeoDataKeepsExistingFiles(t *testing.T) {
 }
 
 func TestSeedGeoDataWithoutAssetsIsNoop(t *testing.T) {
-	t.Setenv("FLCLASH_TUI_GEO_DIR", t.TempDir())
+	t.Setenv("CLASH_CLI_GEO_DIR", t.TempDir())
 	application, err := New(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

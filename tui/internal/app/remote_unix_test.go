@@ -34,8 +34,8 @@ func (f *fakeHelper) closeCore() {
 func (f *fakeHelper) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ping", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("x-flclash-helper-protocol", "7")
-		_, _ = w.Write([]byte("/usr/lib/flclash-tui/flclash-tui-helper"))
+		w.Header().Set("x-clash-cli-helper-protocol", "7")
+		_, _ = w.Write([]byte("/usr/lib/clash-cli/clash-cli-helper"))
 	})
 	mux.HandleFunc("/start", func(w http.ResponseWriter, r *http.Request) {
 		var params struct {
@@ -115,7 +115,7 @@ func serveFakeCore(conn net.Conn) {
 func newTunFixture(t *testing.T) (*App, *fakeHelper) {
 	t.Helper()
 	dir := t.TempDir()
-	corePath := filepath.Join(dir, "flclash-tui-core")
+	corePath := filepath.Join(dir, "clash-cli-core")
 	if err := os.WriteFile(corePath, []byte("core"), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -129,8 +129,8 @@ func newTunFixture(t *testing.T) (*App, *fakeHelper) {
 	go func() { _ = server.Serve(listener) }()
 	t.Cleanup(func() { _ = server.Close() })
 
-	t.Setenv("FLCLASH_TUI_CORE", corePath)
-	t.Setenv("FLCLASH_TUI_HELPER_SOCKET", socketPath)
+	t.Setenv("CLASH_CLI_CORE", corePath)
+	t.Setenv("CLASH_CLI_HELPER_SOCKET", socketPath)
 
 	application, err := New(dir)
 	if err != nil {
@@ -220,12 +220,12 @@ func TestRemoteCoreExitFlipsToStopped(t *testing.T) {
 
 func TestFailedTunRestartClearsSystemProxy(t *testing.T) {
 	dir := t.TempDir()
-	corePath := filepath.Join(dir, "flclash-tui-core")
+	corePath := filepath.Join(dir, "clash-cli-core")
 	if err := os.WriteFile(corePath, []byte("core"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("FLCLASH_TUI_CORE", corePath)
-	t.Setenv("FLCLASH_TUI_HELPER_SOCKET", filepath.Join(dir, "missing-helper.sock"))
+	t.Setenv("CLASH_CLI_CORE", corePath)
+	t.Setenv("CLASH_CLI_HELPER_SOCKET", filepath.Join(dir, "missing-helper.sock"))
 	port, err := freePort()
 	if err != nil {
 		t.Fatal(err)

@@ -15,7 +15,7 @@ import (
 )
 
 // The helper admits a core only at this directory with this layout.
-const remoteRuntimeDirName = "flclash-tui"
+const remoteRuntimeDirName = "clash-cli"
 
 var errPeerCredentialsUnavailable = errors.New("coreclient: peer credentials are unavailable on this platform")
 

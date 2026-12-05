@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/customprofile"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/customprofile"
 )
 
 func applyProxyProviderOptions(document map[string]any, options map[string]catalog.ProxyProviderOptions) []Issue {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chen08209/flclash-tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
 )
 
 func loadFilterLabels(t *testing.T, dataDir string) string {

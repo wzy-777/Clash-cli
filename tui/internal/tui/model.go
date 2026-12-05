@@ -19,12 +19,12 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/coreclient"
-	"github.com/chen08209/flclash-tui/internal/format"
-	"github.com/chen08209/flclash-tui/internal/i18n"
-	"github.com/chen08209/flclash-tui/internal/ipquality"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/format"
+	"github.com/wzy-777/Clash-cli/tui/internal/i18n"
+	"github.com/wzy-777/Clash-cli/tui/internal/ipquality"
 )
 
 type Page int
@@ -2231,7 +2231,7 @@ func (m *Model) customEditorCmd(profile app.Profile) tea.Cmd {
 	if err != nil {
 		return func() tea.Msg { return actionMsg{err: err} }
 	}
-	return m.editorForDocument("flclash-custom-*.yaml", document, func(path string, err error) tea.Msg {
+	return m.editorForDocument("clash-cli-custom-*.yaml", document, func(path string, err error) tea.Msg {
 		return customEditorFinishedMsg{name: profile.Name, path: path, err: err}
 	})
 }
@@ -2241,7 +2241,7 @@ func (m *Model) sourceEditorCmd(profile app.Profile) tea.Cmd {
 	if err != nil {
 		return func() tea.Msg { return actionMsg{err: err} }
 	}
-	return m.editorForDocument("flclash-profile-*.yaml", document, func(path string, err error) tea.Msg {
+	return m.editorForDocument("clash-cli-profile-*.yaml", document, func(path string, err error) tea.Msg {
 		return sourceEditorFinishedMsg{name: profile.Name, path: path, err: err}
 	})
 }
@@ -3115,7 +3115,7 @@ func (m *Model) fetchScriptCmd(id string) tea.Cmd {
 }
 
 func (m *Model) scriptEditorCmd(script catalog.Script) tea.Cmd {
-	return m.editorForDocument("flclash-script-*.js", []byte(script.Content), func(path string, err error) tea.Msg {
+	return m.editorForDocument("clash-cli-script-*.js", []byte(script.Content), func(path string, err error) tea.Msg {
 		return scriptEditorFinishedMsg{id: script.ID, path: path, err: err}
 	})
 }

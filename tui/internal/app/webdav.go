@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/webdav"
+	"github.com/wzy-777/Clash-cli/tui/internal/webdav"
 )
 
 const (
-	DefaultWebDAVRemotePath = "FlClashTUI"
-	DefaultWebDAVRemoteFile = "flclash-tui-backup.zip"
+	DefaultWebDAVRemotePath = "ClashCLI"
+	DefaultWebDAVRemoteFile = "clash-cli-backup.zip"
 	RedactedPassword        = "********"
 
 	DefaultWebDAVInterval = 24
@@ -152,7 +152,7 @@ func (a *App) CheckWebDAV(ctx context.Context) error {
 }
 
 var ErrWebDAVNotConfigured = errors.New(
-	"webdav is not configured; run: flclash-tui webdav set -url <url> -user <user>",
+	"webdav is not configured; run: clash-cli webdav set -url <url> -user <user>",
 )
 
 type WebDAVSettings struct {
@@ -177,10 +177,10 @@ func (s WebDAVSettings) Validate() error {
 		return err
 	}
 	if strings.TrimSpace(s.Username) == "" {
-		return errors.New("webdav username is required; run: flclash-tui webdav set -url <url> -user <user>")
+		return errors.New("webdav username is required; run: clash-cli webdav set -url <url> -user <user>")
 	}
 	if s.Password == "" {
-		return errors.New("webdav password is missing; run: flclash-tui webdav set -url <url> -user <user> -password <pass>, or set FLCLASH_WEBDAV_PASSWORD")
+		return errors.New("webdav password is missing; run: clash-cli webdav set -url <url> -user <user> -password <pass>, or set CLASH_CLI_WEBDAV_PASSWORD")
 	}
 	return nil
 }
@@ -252,7 +252,7 @@ func WebDAVBackup(ctx context.Context, dataDir, archivePath string, settings Web
 		remote = DefaultWebDAVRemoteFile
 	}
 	if archivePath == "" {
-		file, err := os.CreateTemp("", "flclash-tui-backup-*.zip")
+		file, err := os.CreateTemp("", "clash-cli-backup-*.zip")
 		if err != nil {
 			return summary, fmt.Errorf("create temporary backup: %w", err)
 		}
@@ -311,7 +311,7 @@ func webDAVRestore(
 		return summary, ExplainWebDAVError(err)
 	}
 	if archivePath == "" {
-		file, err := os.CreateTemp("", "flclash-tui-restore-*.zip")
+		file, err := os.CreateTemp("", "clash-cli-restore-*.zip")
 		if err != nil {
 			return summary, fmt.Errorf("create temporary restore archive: %w", err)
 		}
@@ -356,9 +356,9 @@ func ExplainWebDAVError(err error) error {
 	}
 	switch {
 	case errors.Is(err, webdav.ErrUnsafePath):
-		return fmt.Errorf("webdav rejected an unsafe remote path; use a relative path without '.' or '..' segments, as in 'flclash-tui webdav set -path <remote-dir>': %w", err)
+		return fmt.Errorf("webdav rejected an unsafe remote path; use a relative path without '.' or '..' segments, as in 'clash-cli webdav set -path <remote-dir>': %w", err)
 	case errors.Is(err, webdav.ErrTooManyRedirects):
-		return fmt.Errorf("webdav server redirected too many times; check the URL with 'flclash-tui webdav show': %w", err)
+		return fmt.Errorf("webdav server redirected too many times; check the URL with 'clash-cli webdav show': %w", err)
 	case errors.Is(err, webdav.ErrResponseTooLarge):
 		return fmt.Errorf("webdav transfer exceeded the size limit; use a smaller backup archive: %w", err)
 	}
@@ -366,9 +366,9 @@ func ExplainWebDAVError(err error) error {
 	if errors.As(err, &status) {
 		switch status.StatusCode {
 		case http.StatusUnauthorized, http.StatusForbidden:
-			return fmt.Errorf("webdav authentication failed or access was denied (HTTP %d); check the username and password with 'flclash-tui webdav show': %w", status.StatusCode, err)
+			return fmt.Errorf("webdav authentication failed or access was denied (HTTP %d); check the username and password with 'clash-cli webdav show': %w", status.StatusCode, err)
 		case http.StatusNotFound:
-			return fmt.Errorf("webdav path was not found (HTTP %d); check the URL and remote path with 'flclash-tui webdav show': %w", status.StatusCode, err)
+			return fmt.Errorf("webdav path was not found (HTTP %d); check the URL and remote path with 'clash-cli webdav show': %w", status.StatusCode, err)
 		case http.StatusMethodNotAllowed:
 			return fmt.Errorf("webdav operation was not allowed (HTTP %d); check that the URL points at a WebDAV collection: %w", status.StatusCode, err)
 		default:
@@ -381,7 +381,7 @@ func ExplainWebDAVError(err error) error {
 func validateWebDAVURL(raw string) error {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
-		return errors.New("webdav url is required; run: flclash-tui webdav set -url <url> -user <user>")
+		return errors.New("webdav url is required; run: clash-cli webdav set -url <url> -user <user>")
 	}
 	display := displayWebDAVURL(raw)
 	parsed, err := url.Parse(raw)
@@ -439,7 +439,7 @@ func redactRawUserInfo(raw string) string {
 func normalizeWebDAVRemoteDir(path string) (string, error) {
 	path = strings.TrimSpace(path)
 	if path == "" {
-		return "", errors.New("webdav remote path is required; run: flclash-tui webdav set -path <remote-dir>")
+		return "", errors.New("webdav remote path is required; run: clash-cli webdav set -path <remote-dir>")
 	}
 	return validateWebDAVRelativePath("remote path", strings.TrimSuffix(path, "/"))
 }

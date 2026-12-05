@@ -1,0 +1,14 @@
+[Unit]
+Description=Clash CLI daemon
+Documentation=file:///usr/share/doc/clash-cli/README.md
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/clash-cli daemon run -start
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

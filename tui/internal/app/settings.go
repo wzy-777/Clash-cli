@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/chen08209/flclash-tui/internal/i18n"
+	"github.com/wzy-777/Clash-cli/tui/internal/i18n"
 )
 
 const (
@@ -22,7 +22,7 @@ const (
 	MaxGeoUpdateInterval     = 24 * 365
 
 	DefaultExternalControllerAddress = "127.0.0.1:9090"
-	DefaultUserAgent                 = "flclash-tui/0.1"
+	DefaultUserAgent                 = "clash-cli/0.1"
 
 	minInboundPort = 1024
 	maxInboundPort = 49151

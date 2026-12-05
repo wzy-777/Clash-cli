@@ -1,7 +1,7 @@
-# flclash-tui
+# Clash CLI
 
-A terminal client for FlClash. It drives the Go Core in-process by default and
-uses a privileged helper for TUN. Linux is the primary target; macOS adaptation
+Clash CLI drives the Go Core in-process by default and uses a privileged helper
+for TUN. Linux is the primary target; macOS adaptation
 is deferred (see [macOS support](#macos-support-deferred)). Windows and Android
 are out of scope. This repository is terminal-only; the Flutter GUI tree has
 been removed.
@@ -69,7 +69,7 @@ Implemented:
   system proxy, test URL, delay timeout, certificate verification, subscription
   auto-update, the daemon user service, scheduled WebDAV backup, and geo update
   settings.
-- TUN through the `flclash-tui` helper: the Core runs as the installing user
+- TUN through the `clash-cli` helper: the Core runs as the installing user
   with only `CAP_NET_ADMIN` and `CAP_NET_RAW`, and the app talks to it over a
   session-scoped Unix socket.
 - Persistent proxy selections across restarts.
@@ -91,7 +91,7 @@ Implemented:
 - Background refresh for remote rule providers, persisted in
   `scheduler-state.json` and owned by whichever process runs the scheduler.
 - A first-run disclaimer accepted interactively, by `-accept-disclaimer`, or
-  by `FLCLASH_ACCEPT_DISCLAIMER=1`, with the accepted version stored in
+  by `CLASH_CLI_ACCEPT_DISCLAIMER=1`, with the accepted version stored in
   `settings.json`.
 - `daemon install-service`, `uninstall-service`, and `service-status` manage a
   `systemd --user` unit without root, and `settings set auto-start on|off`
@@ -133,7 +133,7 @@ cd tui
 make build
 ```
 
-`make build` writes `bin/flclash-tui`. The module uses `core` through a local
+`make build` writes `bin/clash-cli`. The module uses `core` through a local
 `replace`, so run Go commands from `tui/`:
 
 ```bash
@@ -147,13 +147,13 @@ make fmt
 TUN needs two extra binaries beside the TUI:
 
 ```bash
-make core      # bin/flclash-tui-core
-make helper    # bin/flclash-tui-helper, with the core SHA-256 embedded
+make core      # bin/clash-cli-core
+make helper    # bin/clash-cli-helper, with the core SHA-256 embedded
 make bundle    # dist/bundle/ with all three binaries
 ```
 
 `make helper` builds the Rust helper with `--features tui` and passes
-`CORE_SHA256` from `bin/flclash-tui-core`. The helper refuses to launch a core
+`CORE_SHA256` from `bin/clash-cli-core`. The helper refuses to launch a core
 whose digest differs, that is writable by group or others, or that carries
 file capabilities. The Core is executed with the installing user's uid/gid and
 only `CAP_NET_ADMIN|CAP_NET_RAW`.
@@ -162,35 +162,35 @@ Install under the paths the client expects:
 
 ```bash
 sudo make install                 # PREFIX=/usr by default
-sudo /usr/lib/flclash-tui/flclash-tui-helper install
-flclash-tui helper status
+sudo /usr/lib/clash-cli/clash-cli-helper install
+clash-cli helper status
 ```
 
 The helper's `install` command writes and starts
-`/etc/systemd/system/flclash-tui-helper.service`; it must run through
+`/etc/systemd/system/clash-cli-helper.service`; it must run through
 `pkexec`/`sudo` because the service runs as root and drops to the invoking
-user for the Core. `flclash-tui helper install` refuses a helper or parent
+user for the Core. `clash-cli helper install` refuses a helper or parent
 directory that is not root-owned and free of group/other write bits, so a
 downloaded bundle cannot be elevated into root. `make install` installs:
 
 ```text
-/usr/bin/flclash-tui
-/usr/lib/flclash-tui/flclash-tui-core
-/usr/lib/flclash-tui/flclash-tui-helper
-/usr/lib/flclash-tui/assets/data/{GEOIP.metadb,GEOIP.dat,GEOSITE.dat,ASN.mmdb}
+/usr/bin/clash-cli
+/usr/lib/clash-cli/clash-cli-core
+/usr/lib/clash-cli/clash-cli-helper
+/usr/lib/clash-cli/assets/data/{GEOIP.metadb,GEOIP.dat,GEOSITE.dat,ASN.mmdb}
 ```
 
 The geo databases are copied into the data directory on the first Core init
 when they are missing, so GEOIP/GEOSITE rules do not need a GitHub download on
 first start. A static binary without a bundle falls back to the Core's own
-download; `FLCLASH_TUI_GEO_DIR` points the client at another asset directory.
+download; `CLASH_CLI_GEO_DIR` points the client at another asset directory.
 
-`flclash-tui helper install|uninstall` elevates the helper itself with
-`pkexec` when available, otherwise `sudo`. `FLCLASH_TUI_HELPER` overrides the
-helper path for development, `FLCLASH_TUI_CORE` overrides the core path, and
-`FLCLASH_TUI_HELPER_SOCKET` overrides
-`/run/flclash-tui/helper.sock`. Without `FLCLASH_TUI_CORE`, the client looks
-for the core in `/usr/lib/flclash-tui`, `/usr/local/lib/flclash-tui`, and
+`clash-cli helper install|uninstall` elevates the helper itself with
+`pkexec` when available, otherwise `sudo`. `CLASH_CLI_HELPER` overrides the
+helper path for development, `CLASH_CLI_CORE` overrides the core path, and
+`CLASH_CLI_HELPER_SOCKET` overrides
+`/run/clash-cli/helper.sock`. Without `CLASH_CLI_CORE`, the client looks
+for the core in `/usr/lib/clash-cli`, `/usr/local/lib/clash-cli`, and
 beside the TUI binary, so both `PREFIX=/usr` and `PREFIX=/usr/local` work.
 
 ### Static binaries
@@ -206,32 +206,32 @@ OUT_DIR=out ./scripts/build-static.sh linux/amd64 linux/arm64
 make static STATIC_TARGETS=linux/arm64
 ```
 
-Artifacts are named `flclash-tui-<os>-<arch>`. All four targets compile the Go
+Artifacts are named `clash-cli-<os>-<arch>`. All four targets compile the Go
 Core with `CGO_ENABLED=0`. `make clean` removes `bin/` and `dist/`.
 
 ### Release packaging
 
 `make package-linux` builds the TUI, privileged core, and helper, verifies that
 the helper embeds the current core digest, and writes
-`dist/flclash-tui-<version>-linux-amd64.tar.gz` plus a `.sha256` file. The
-archive contains `flclash-tui`, `flclash-tui-core`, `flclash-tui-helper`,
+`dist/clash-cli-<version>-linux-amd64.tar.gz` plus a `.sha256` file. The
+archive contains `clash-cli`, `clash-cli-core`, `clash-cli-helper`,
 `assets/`, `README.md`, and `LICENSE`. Override the version with `VERSION=`,
-which is also injected into `flclash-tui version`.
+which is also injected into `clash-cli version`.
 
 `make package-deb` builds a native Debian package for the host architecture
-(`dist/flclash-tui_<version>_<arch>.deb`) with the same binaries, the geo
-assets, and the `flclash-tui.service` user unit:
+(`dist/clash-cli_<version>_<arch>.deb`) with the same binaries, the geo
+assets, and the `clash-cli.service` user unit:
 
 ```bash
 make package-deb
-sudo apt install ./dist/flclash-tui_0.1.0_arm64.deb
+sudo apt install ./dist/clash-cli_0.1.0_arm64.deb
 systemctl --user daemon-reload
-systemctl --user enable --now flclash-tui.service
+systemctl --user enable --now clash-cli.service
 ```
 
-The service runs `flclash-tui daemon run -start`, so the Core and mixed port
+The service runs `clash-cli daemon run -start`, so the Core and mixed port
 come back after a reboot (with `loginctl enable-linger "$USER"`) without
-opening the TUI. `flclash-tui --attach` connects the interface to it.
+opening the TUI. `clash-cli --attach` connects the interface to it.
 
 Pushing a `v*` tag runs `.github/workflows/release.yaml`: it builds the Linux
 bundle (with the helper) and static TUI binaries for Linux arm64 and macOS
@@ -252,21 +252,21 @@ cd tui
 test -z "$(gofmt -l .)"
 go test ./...
 go vet ./...
-CGO_ENABLED=0 go build -o /tmp/flclash-tui ./cmd/flclash-tui
+CGO_ENABLED=0 go build -o /tmp/clash-cli ./cmd/clash-cli
 ```
 
 ## Run
 
 ```bash
-./bin/flclash-tui
-./bin/flclash-tui --config ./profile.yaml
-./bin/flclash-tui --url 'https://example.com/subscription'
-./bin/flclash-tui --start
-./bin/flclash-tui --attach
-./bin/flclash-tui --attach --daemon-socket /run/user/$(id -u)/flclash-tui/daemon.sock
-./bin/flclash-tui --check --config ./profile.yaml
-./bin/flclash-tui --attach profiles list
-./bin/flclash-tui --daemon-socket /run/user/$(id -u)/flclash-tui/daemon.sock settings show
+./bin/clash-cli
+./bin/clash-cli --config ./profile.yaml
+./bin/clash-cli --url 'https://example.com/subscription'
+./bin/clash-cli --start
+./bin/clash-cli --attach
+./bin/clash-cli --attach --daemon-socket /run/user/$(id -u)/clash-cli/daemon.sock
+./bin/clash-cli --check --config ./profile.yaml
+./bin/clash-cli --attach profiles list
+./bin/clash-cli --daemon-socket /run/user/$(id -u)/clash-cli/daemon.sock settings show
 ```
 
 Scriptable data commands (`profiles`, `proxy`, `settings`, `filters`, `backup`,
@@ -278,107 +278,107 @@ replace the data directory without a live daemon.
 Scriptable commands share the same data directory and settings:
 
 ```bash
-./bin/flclash-tui profiles list
-./bin/flclash-tui profiles import ./profile.yaml
-./bin/flclash-tui profiles import 'https://example.com/subscription'
-./bin/flclash-tui profiles import label=Work age-key=AGE-SECRET-KEY-... 'https://example.com/work'
-./bin/flclash-tui profiles import-link 'vmess://...' -label relay
-./bin/flclash-tui profiles add-link Work 'ss://...'
-./bin/flclash-tui profiles create Work
-./bin/flclash-tui profiles show Work
-./bin/flclash-tui profiles edit Work
-./bin/flclash-tui profiles move Work 1
-./bin/flclash-tui profiles rename Work Office
-./bin/flclash-tui profiles set-url Office 'https://example.com/office'
-./bin/flclash-tui profiles set-age-key Office AGE-SECRET-KEY-...
-./bin/flclash-tui profiles set-auto-update Office on 12
-./bin/flclash-tui profiles rename-proxy my-proxy my-node
-./bin/flclash-tui profiles rename-group Office Proxy Main
-./bin/flclash-tui profiles rename-rule-provider ads ads2
-./bin/flclash-tui profiles rename-proxy-provider pool pool2
-./bin/flclash-tui profiles override show Work
-./bin/flclash-tui profiles override set Work dns enable true
-./bin/flclash-tui profiles override unset Work dns enable
-./bin/flclash-tui profiles provider-option show Work
-./bin/flclash-tui profiles provider-option set Work airport filter HK
-./bin/flclash-tui profiles provider-option set Work airport health-check.interval 600
-./bin/flclash-tui profiles provider-option unset Work airport filter
-./bin/flclash-tui profiles import-custom ./config.yaml Imported
-./bin/flclash-tui profiles preview Work
-./bin/flclash-tui profiles extend show Work
-./bin/flclash-tui profiles dialer set Work local Auto
-./bin/flclash-tui profiles use Work
-./bin/flclash-tui profiles update Work
-./bin/flclash-tui profiles update-all
-./bin/flclash-tui profiles delete Work -yes
-./bin/flclash-tui proxy list
-./bin/flclash-tui proxy list Smoke
-./bin/flclash-tui proxy select Smoke DIRECT
-./bin/flclash-tui proxy ip
-./bin/flclash-tui proxy ip DIRECT
-./bin/flclash-tui proxy services
-./bin/flclash-tui proxy services DIRECT
-./bin/flclash-tui proxy links
-./bin/flclash-tui proxy links Smoke
-./bin/flclash-tui providers list
-./bin/flclash-tui providers update airport
-./bin/flclash-tui providers sideload airport ./airport.yaml
-./bin/flclash-tui providers preview ads
-./bin/flclash-tui rule-providers list
-./bin/flclash-tui rule-providers add ads 'https://example.com/ads.yaml' -behavior domain -format yaml
-./bin/flclash-tui rule-providers import local ./local.yaml
-./bin/flclash-tui rule-providers edit ads -label advertising -url 'https://example.com/ads2.yaml'
-./bin/flclash-tui rule-providers move ads up
-./bin/flclash-tui rule-providers sync ads
-./bin/flclash-tui rule-providers preview ads
-./bin/flclash-tui rule-providers remove ads -yes
-./bin/flclash-tui geo update
-./bin/flclash-tui geo update GEOIP
-./bin/flclash-tui rules list
-./bin/flclash-tui rules added
-./bin/flclash-tui rules add 'DOMAIN-SUFFIX,ads.example,REJECT'
-./bin/flclash-tui rules edit 1 'DOMAIN-SUFFIX,ads.example,DIRECT'
-./bin/flclash-tui rules move 1 down
-./bin/flclash-tui rules delete 1 -yes
-./bin/flclash-tui settings show
-./bin/flclash-tui settings set mode global
-./bin/flclash-tui settings set http-port 8080
-./bin/flclash-tui settings set authentication true
-./bin/flclash-tui settings set external-controller true
-./bin/flclash-tui settings set append-system-dns true
-./bin/flclash-tui settings edit hosts
-./bin/flclash-tui settings edit app-dns
-./bin/flclash-tui filters list
-./bin/flclash-tui filters add 'Hong Kong' '(?i)hk|hong\s*kong'
-./bin/flclash-tui filters edit 'Hong Kong' -regex '(?i)hk'
-./bin/flclash-tui filters move 'Hong Kong' up
-./bin/flclash-tui filters delete 'Hong Kong' -yes
-./bin/flclash-tui settings set system-proxy true
-./bin/flclash-tui settings set tun false
-./bin/flclash-tui settings set webdav-backup true
-./bin/flclash-tui settings set webdav-interval 12
-./bin/flclash-tui webdav show
-./bin/flclash-tui webdav set -url https://dav.example.com/dav -user alice -password secret
-./bin/flclash-tui webdav test
-./bin/flclash-tui helper status
-./bin/flclash-tui helper logs
-./bin/flclash-tui helper install
-./bin/flclash-tui daemon run
-./bin/flclash-tui daemon status
-./bin/flclash-tui daemon stop
-./bin/flclash-tui daemon install-service
-./bin/flclash-tui daemon service-status
-./bin/flclash-tui daemon uninstall-service
-./bin/flclash-tui backup ~/flclash-tui-backup.zip
-./bin/flclash-tui restore ~/flclash-tui-backup.zip -yes
-./bin/flclash-tui restore ~/flclash-tui-backup.zip -profiles-only -strategy compatible -yes
-./bin/flclash-tui backup --webdav
-./bin/flclash-tui backup --webdav -remote nightly.zip ./nightly-backup.zip
-./bin/flclash-tui restore --webdav -yes
-./bin/flclash-tui restore --webdav -remote nightly.zip -yes
-./bin/flclash-tui update check
-./bin/flclash-tui update download
-./bin/flclash-tui check -config ./profile.yaml
+./bin/clash-cli profiles list
+./bin/clash-cli profiles import ./profile.yaml
+./bin/clash-cli profiles import 'https://example.com/subscription'
+./bin/clash-cli profiles import label=Work age-key=AGE-SECRET-KEY-... 'https://example.com/work'
+./bin/clash-cli profiles import-link 'vmess://...' -label relay
+./bin/clash-cli profiles add-link Work 'ss://...'
+./bin/clash-cli profiles create Work
+./bin/clash-cli profiles show Work
+./bin/clash-cli profiles edit Work
+./bin/clash-cli profiles move Work 1
+./bin/clash-cli profiles rename Work Office
+./bin/clash-cli profiles set-url Office 'https://example.com/office'
+./bin/clash-cli profiles set-age-key Office AGE-SECRET-KEY-...
+./bin/clash-cli profiles set-auto-update Office on 12
+./bin/clash-cli profiles rename-proxy my-proxy my-node
+./bin/clash-cli profiles rename-group Office Proxy Main
+./bin/clash-cli profiles rename-rule-provider ads ads2
+./bin/clash-cli profiles rename-proxy-provider pool pool2
+./bin/clash-cli profiles override show Work
+./bin/clash-cli profiles override set Work dns enable true
+./bin/clash-cli profiles override unset Work dns enable
+./bin/clash-cli profiles provider-option show Work
+./bin/clash-cli profiles provider-option set Work airport filter HK
+./bin/clash-cli profiles provider-option set Work airport health-check.interval 600
+./bin/clash-cli profiles provider-option unset Work airport filter
+./bin/clash-cli profiles import-custom ./config.yaml Imported
+./bin/clash-cli profiles preview Work
+./bin/clash-cli profiles extend show Work
+./bin/clash-cli profiles dialer set Work local Auto
+./bin/clash-cli profiles use Work
+./bin/clash-cli profiles update Work
+./bin/clash-cli profiles update-all
+./bin/clash-cli profiles delete Work -yes
+./bin/clash-cli proxy list
+./bin/clash-cli proxy list Smoke
+./bin/clash-cli proxy select Smoke DIRECT
+./bin/clash-cli proxy ip
+./bin/clash-cli proxy ip DIRECT
+./bin/clash-cli proxy services
+./bin/clash-cli proxy services DIRECT
+./bin/clash-cli proxy links
+./bin/clash-cli proxy links Smoke
+./bin/clash-cli providers list
+./bin/clash-cli providers update airport
+./bin/clash-cli providers sideload airport ./airport.yaml
+./bin/clash-cli providers preview ads
+./bin/clash-cli rule-providers list
+./bin/clash-cli rule-providers add ads 'https://example.com/ads.yaml' -behavior domain -format yaml
+./bin/clash-cli rule-providers import local ./local.yaml
+./bin/clash-cli rule-providers edit ads -label advertising -url 'https://example.com/ads2.yaml'
+./bin/clash-cli rule-providers move ads up
+./bin/clash-cli rule-providers sync ads
+./bin/clash-cli rule-providers preview ads
+./bin/clash-cli rule-providers remove ads -yes
+./bin/clash-cli geo update
+./bin/clash-cli geo update GEOIP
+./bin/clash-cli rules list
+./bin/clash-cli rules added
+./bin/clash-cli rules add 'DOMAIN-SUFFIX,ads.example,REJECT'
+./bin/clash-cli rules edit 1 'DOMAIN-SUFFIX,ads.example,DIRECT'
+./bin/clash-cli rules move 1 down
+./bin/clash-cli rules delete 1 -yes
+./bin/clash-cli settings show
+./bin/clash-cli settings set mode global
+./bin/clash-cli settings set http-port 8080
+./bin/clash-cli settings set authentication true
+./bin/clash-cli settings set external-controller true
+./bin/clash-cli settings set append-system-dns true
+./bin/clash-cli settings edit hosts
+./bin/clash-cli settings edit app-dns
+./bin/clash-cli filters list
+./bin/clash-cli filters add 'Hong Kong' '(?i)hk|hong\s*kong'
+./bin/clash-cli filters edit 'Hong Kong' -regex '(?i)hk'
+./bin/clash-cli filters move 'Hong Kong' up
+./bin/clash-cli filters delete 'Hong Kong' -yes
+./bin/clash-cli settings set system-proxy true
+./bin/clash-cli settings set tun false
+./bin/clash-cli settings set webdav-backup true
+./bin/clash-cli settings set webdav-interval 12
+./bin/clash-cli webdav show
+./bin/clash-cli webdav set -url https://dav.example.com/dav -user alice -password secret
+./bin/clash-cli webdav test
+./bin/clash-cli helper status
+./bin/clash-cli helper logs
+./bin/clash-cli helper install
+./bin/clash-cli daemon run
+./bin/clash-cli daemon status
+./bin/clash-cli daemon stop
+./bin/clash-cli daemon install-service
+./bin/clash-cli daemon service-status
+./bin/clash-cli daemon uninstall-service
+./bin/clash-cli backup ~/clash-cli-backup.zip
+./bin/clash-cli restore ~/clash-cli-backup.zip -yes
+./bin/clash-cli restore ~/clash-cli-backup.zip -profiles-only -strategy compatible -yes
+./bin/clash-cli backup --webdav
+./bin/clash-cli backup --webdav -remote nightly.zip ./nightly-backup.zip
+./bin/clash-cli restore --webdav -yes
+./bin/clash-cli restore --webdav -remote nightly.zip -yes
+./bin/clash-cli update check
+./bin/clash-cli update download
+./bin/clash-cli check -config ./profile.yaml
 ```
 
 `settings set` accepts `mixed-port`, `http-port`, `socks-port`, `redir-port`,
@@ -425,12 +425,12 @@ first use; schema 2, 3, and 4 stores are upgraded in place, and `profiles.json`
 remains for subscription metadata/backward compatibility.
 
 ```bash
-./bin/flclash-tui profiles create Work
-./bin/flclash-tui profiles edit Work
-./bin/flclash-tui profiles use Work
-./bin/flclash-tui profiles show Work
-./bin/flclash-tui profiles preview Work
-./bin/flclash-tui profiles import-custom ./config.yaml Imported
+./bin/clash-cli profiles create Work
+./bin/clash-cli profiles edit Work
+./bin/clash-cli profiles use Work
+./bin/clash-cli profiles show Work
+./bin/clash-cli profiles preview Work
+./bin/clash-cli profiles import-custom ./config.yaml Imported
 ```
 
 `profiles preview` prints the generated runtime YAML and its warnings without
@@ -501,9 +501,9 @@ The `dialers` section maps a proxy name to the group or proxy that carries it.
 It is managed either in the document or with:
 
 ```bash
-./bin/flclash-tui profiles dialer show Work
-./bin/flclash-tui profiles dialer set Work local Auto
-./bin/flclash-tui profiles dialer unset Work local
+./bin/clash-cli profiles dialer show Work
+./bin/clash-cli profiles dialer set Work local Auto
+./bin/clash-cli profiles dialer unset Work local
 ```
 
 Before a custom document is written, every proxy definition is checked with
@@ -524,10 +524,10 @@ runtime builder. Omitting a section keeps the previous override; writing
 File and URL profiles use the same override store, managed with:
 
 ```bash
-./bin/flclash-tui profiles override show Work
-./bin/flclash-tui profiles override set Work dns enable true
-./bin/flclash-tui profiles override set Work sniffer sniff '{"http":{"ports":[80]}}'
-./bin/flclash-tui profiles override unset Work dns enable
+./bin/clash-cli profiles override show Work
+./bin/clash-cli profiles override set Work dns enable true
+./bin/clash-cli profiles override set Work sniffer sniff '{"http":{"ports":[80]}}'
+./bin/clash-cli profiles override unset Work dns enable
 ```
 
 Values are parsed as YAML, so scalars, lists, and mappings work. Overrides are
@@ -541,11 +541,11 @@ Per-provider options for either a custom provider or a provider already in a
 file/URL profile are managed with:
 
 ```bash
-./bin/flclash-tui profiles provider-option show Work
-./bin/flclash-tui profiles provider-option set Work airport filter HK
-./bin/flclash-tui profiles provider-option set Work airport health-check.interval 600
-./bin/flclash-tui profiles provider-option set Work airport override.udp true
-./bin/flclash-tui profiles provider-option unset Work airport filter
+./bin/clash-cli profiles provider-option show Work
+./bin/clash-cli profiles provider-option set Work airport filter HK
+./bin/clash-cli profiles provider-option set Work airport health-check.interval 600
+./bin/clash-cli profiles provider-option set Work airport override.udp true
+./bin/clash-cli profiles provider-option unset Work airport filter
 ```
 
 Fields are `filter`, `exclude-filter`, `health-check.url`,
@@ -564,16 +564,16 @@ target of the profile's last `MATCH` rule. Individual added rules can be
 disabled per profile.
 
 ```bash
-./bin/flclash-tui rules added
-./bin/flclash-tui rules add 'DOMAIN-SUFFIX,ads.example,REJECT'
-./bin/flclash-tui rules edit 1 'DOMAIN-SUFFIX,ads.example,DIRECT'
-./bin/flclash-tui rules move 1 up
-./bin/flclash-tui rules delete 1 -yes
-./bin/flclash-tui profiles extend show Work
-./bin/flclash-tui profiles extend match Work Auto
-./bin/flclash-tui profiles extend disable Work 1
-./bin/flclash-tui profiles extend enable Work 1
-./bin/flclash-tui profiles extend type Work standard
+./bin/clash-cli rules added
+./bin/clash-cli rules add 'DOMAIN-SUFFIX,ads.example,REJECT'
+./bin/clash-cli rules edit 1 'DOMAIN-SUFFIX,ads.example,DIRECT'
+./bin/clash-cli rules move 1 up
+./bin/clash-cli rules delete 1 -yes
+./bin/clash-cli profiles extend show Work
+./bin/clash-cli profiles extend match Work Auto
+./bin/clash-cli profiles extend disable Work 1
+./bin/clash-cli profiles extend enable Work 1
+./bin/clash-cli profiles extend type Work standard
 ```
 
 `profiles extend type` also accepts `script`, which selects the script
@@ -602,17 +602,17 @@ seconds, a missing selected script is an error, and an empty script falls back
 to the standard pipeline with a warning.
 
 ```bash
-./bin/flclash-tui scripts list
-./bin/flclash-tui scripts add marker -file marker.js
-./bin/flclash-tui scripts add remote -url https://example.com/script.js
-./bin/flclash-tui scripts show marker
-./bin/flclash-tui scripts edit marker
-./bin/flclash-tui scripts update remote
-./bin/flclash-tui scripts delete marker -yes
-./bin/flclash-tui profiles script show Work
-./bin/flclash-tui profiles script set Work marker
-./bin/flclash-tui profiles script clear Work
-./bin/flclash-tui profiles preview Work
+./bin/clash-cli scripts list
+./bin/clash-cli scripts add marker -file marker.js
+./bin/clash-cli scripts add remote -url https://example.com/script.js
+./bin/clash-cli scripts show marker
+./bin/clash-cli scripts edit marker
+./bin/clash-cli scripts update remote
+./bin/clash-cli scripts delete marker -yes
+./bin/clash-cli profiles script show Work
+./bin/clash-cli profiles script set Work marker
+./bin/clash-cli profiles script clear Work
+./bin/clash-cli profiles preview Work
 ```
 
 On the Profiles page, `x` opens the Scripts overlay: `a` creates a script,
@@ -638,11 +638,11 @@ the previous list untouched and reports the label and the parser message.
 list. The commands are:
 
 ```bash
-./bin/flclash-tui filters list
-./bin/flclash-tui filters add 'Hong Kong' '(?i)hk'
-./bin/flclash-tui filters edit 'Hong Kong' -label HK -regex '(?i)hk'
-./bin/flclash-tui filters delete 'Hong Kong' -yes
-./bin/flclash-tui filters move 'Hong Kong' up
+./bin/clash-cli filters list
+./bin/clash-cli filters add 'Hong Kong' '(?i)hk'
+./bin/clash-cli filters edit 'Hong Kong' -label HK -regex '(?i)hk'
+./bin/clash-cli filters delete 'Hong Kong' -yes
+./bin/clash-cli filters move 'Hong Kong' up
 ```
 
 A label may be given instead of a 1-based position. Changes go through the
@@ -677,18 +677,18 @@ activates it and `d` deletes it.
 ## TUN
 
 TUN requires the helper service. The TUI does not need elevated capabilities;
-it opens a 0600 Unix socket under `/run/user/<uid>/flclash-tui/`, asks the
-helper to launch `flclash-tui-core` against that socket, and verifies the
+it opens a 0600 Unix socket under `/run/user/<uid>/clash-cli/`, asks the
+helper to launch `clash-cli-core` against that socket, and verifies the
 connecting core's uid and pid. The helper starts the core as the installing
 user with only `CAP_NET_ADMIN|CAP_NET_RAW` and verifies the embedded SHA-256
 before every launch.
 
 ```bash
 sudo make install
-sudo /usr/lib/flclash-tui/flclash-tui-helper install
-flclash-tui helper status    # protocol, helper path, core path and digest
-flclash-tui settings set tun true
-flclash-tui                # press s
+sudo /usr/lib/clash-cli/clash-cli-helper install
+clash-cli helper status    # protocol, helper path, core path and digest
+clash-cli settings set tun true
+clash-cli                # press s
 ```
 
 `helper logs` returns the helper's bounded in-memory log. TUN is only wired on
@@ -701,18 +701,18 @@ The daemon serves the control protocol on a Unix socket and owns the Core, so
 the proxy keeps running after the TUI exits:
 
 ```bash
-./bin/flclash-tui daemon run -start   # start the active profile with the daemon
-./bin/flclash-tui daemon status
-./bin/flclash-tui daemon stop
-./bin/flclash-tui --attach            # drive the running Core from the TUI
+./bin/clash-cli daemon run -start   # start the active profile with the daemon
+./bin/clash-cli daemon status
+./bin/clash-cli daemon stop
+./bin/clash-cli --attach            # drive the running Core from the TUI
 # isolate it:
-./bin/flclash-tui daemon run -socket /run/user/$(id -u)/flclash-tui-test.sock
+./bin/clash-cli daemon run -socket /run/user/$(id -u)/clash-cli-test.sock
 ```
 
 `-start` starts the active profile before the socket is served; without it the
 daemon waits for an attached TUI to start the Core. Quitting the attached TUI
 only disconnects it; the daemon and Core keep running, and `daemon stop`
-(or `systemctl --user stop flclash-tui`) stops both. The system proxy setting
+(or `systemctl --user stop clash-cli`) stops both. The system proxy setting
 is saved in `settings.json`, so `p` on an attached TUI survives daemon
 restarts.
 
@@ -720,13 +720,13 @@ To run it as a user service, let the CLI write and enable the unit (no root
 required):
 
 ```bash
-./bin/flclash-tui daemon install-service
-./bin/flclash-tui daemon service-status
-./bin/flclash-tui daemon uninstall-service
+./bin/clash-cli daemon install-service
+./bin/clash-cli daemon service-status
+./bin/clash-cli daemon uninstall-service
 loginctl enable-linger "$USER"   # optional: start at boot and keep after logout
 ```
 
-`install-service` writes `$XDG_CONFIG_HOME/systemd/user/flclash-tui.service`
+`install-service` writes `$XDG_CONFIG_HOME/systemd/user/clash-cli.service`
 (or `~/.config/systemd/user/...`), runs `systemctl --user daemon-reload`, and
 enables and starts the unit. The unit runs the current executable with
 `daemon run -start` and the selected `--data-dir`, restarts on failure, and
@@ -736,14 +736,14 @@ records the chosen state. The packaged unit in `contrib/` remains available
 for package managers. Stop any in-process TUI before enabling it: both modes
 bind the same mixed port. The service needs a socket directory that is owned
 by the user and not group/other writable; the default
-`$XDG_RUNTIME_DIR/flclash-tui` has mode 0700.
+`$XDG_RUNTIME_DIR/clash-cli` has mode 0700.
 
 The daemon must accept the first-run disclaimer before `daemon run -start`
 proxies traffic. Run the TUI once, pass `daemon run -accept-disclaimer`, set
-`FLCLASH_ACCEPT_DISCLAIMER=1`, or use `daemon install-service
+`CLASH_CLI_ACCEPT_DISCLAIMER=1`, or use `daemon install-service
 -accept-disclaimer`; the accepted version is stored in `settings.json`.
 
-The default socket is `$XDG_RUNTIME_DIR/flclash-tui/daemon.sock` when that
+The default socket is `$XDG_RUNTIME_DIR/clash-cli/daemon.sock` when that
 directory is absolute, owned by the current user, and not world-writable;
 otherwise `<data-dir>/daemon.sock`. One instance per data directory is
 enforced by `<data-dir>/daemon.lock` (the lock file stays in place after
@@ -752,7 +752,7 @@ clients to the same uid, `status`/`stop` verify the socket and its directory
 before connecting, `daemon.shutdown` stops the service gracefully, and `stop`
 waits for the socket and lock to be released, so an immediate `daemon run`
 works. Clients can subscribe to `app.subscribe` and receive `event` batches;
-the full-screen TUI attaches with `flclash-tui --attach` (or
+the full-screen TUI attaches with `clash-cli --attach` (or
 `--daemon-socket <path>`) and drives every page through the control protocol,
 including profile/custom-profile editing, settings, rules, rules providers,
 and WebDAV backups. The same data commands run through the daemon when it is
@@ -790,22 +790,22 @@ from `settings.json`:
   "url": "https://dav.example.com/remote.php/dav/files/alice",
   "username": "alice",
   "password": "secret",
-  "remote_path": "FlClashTUI"
+  "remote_path": "ClashCLI"
 }
 ```
 
 `webdav set` requires `-url` and `-user`. The URL must be `http` or `https`
 with a host and without user info, query, or fragment. `-path` is relative to
-that URL, defaults to `FlClashTUI`, and must not be absolute or contain empty,
+that URL, defaults to `ClashCLI`, and must not be absolute or contain empty,
 `.` or `..` segments. When `-password` is omitted, `webdav set` reads
-`FLCLASH_WEBDAV_PASSWORD`. The password is stored as plain text in the `0600`
+`CLASH_CLI_WEBDAV_PASSWORD`. The password is stored as plain text in the `0600`
 file; `webdav show` prints it redacted, and errors never include it.
 
 ```bash
-export FLCLASH_WEBDAV_PASSWORD=secret
-./bin/flclash-tui webdav set -url https://dav.example.com/dav -user alice
-./bin/flclash-tui webdav show
-./bin/flclash-tui webdav test
+export CLASH_CLI_WEBDAV_PASSWORD=secret
+./bin/clash-cli webdav set -url https://dav.example.com/dav -user alice
+./bin/clash-cli webdav show
+./bin/clash-cli webdav test
 ```
 
 `webdav test` sends `OPTIONS` to the configured URL. Basic authentication is
@@ -816,7 +816,7 @@ Credentials are never sent to a different origin after a redirect.
 `backup --webdav` creates the usual archive in a temporary file, sends `MKCOL`
 for `remote_path` (`405 Method Not Allowed` means the collection already
 exists), and `PUT`s the archive to `<remote_path>/<remote>`. `-remote`
-defaults to `flclash-tui-backup.zip`; the transfer has a 60-second deadline
+defaults to `clash-cli-backup.zip`; the transfer has a 60-second deadline
 and the temporary file is removed afterwards. When an `archive-path` is given,
 the archive is written there and kept instead of using a temporary file.
 
@@ -839,8 +839,8 @@ minute. The last success/failure is recorded in
 `<data-dir>/webdav-state.json` (mode `0600`). Automatic backup only uploads;
 restores remain explicit.
 
-- `--data-dir` defaults to `$XDG_DATA_HOME/flclash-tui` or
-  `~/.local/share/flclash-tui`.
+- `--data-dir` defaults to `$XDG_DATA_HOME/clash-cli` or
+  `~/.local/share/clash-cli`.
 - `--check` starts the core, prints a status summary, stops it, and exits
   without entering the TUI. It is useful in a non-interactive environment.
 - Core output is written to `<data-dir>/core.log` so it does not corrupt the
@@ -922,7 +922,7 @@ On the first interactive start, the TUI prints the disclaimer and requires
 accepted version (`app.DisclaimerVersion`, currently 1) is stored in
 `settings.json` and an upgrade that raises the version asks again. Unattended
 installs can accept with `-accept-disclaimer` or
-`FLCLASH_ACCEPT_DISCLAIMER=1`; `check` and `daemon run` never prompt and
+`CLASH_CLI_ACCEPT_DISCLAIMER=1`; `check` and `daemon run` never prompt and
 require one of those when the version is not accepted. `daemon
 install-service -accept-disclaimer` accepts before writing the unit.
 
@@ -940,8 +940,8 @@ different release file, `-o` to choose the destination, and `-force` to
 download when the current build already matches.
 
 ```bash
-./bin/flclash-tui update check
-./bin/flclash-tui update download -o ~/Downloads
+./bin/clash-cli update check
+./bin/clash-cli update download -o ~/Downloads
 ```
 
 ## Connectivity and routes
@@ -1099,10 +1099,10 @@ and `v` opens the service manager (enable, disable, and reorder).
 The same probes are scriptable:
 
 ```bash
-./bin/flclash-tui proxy ip
-./bin/flclash-tui proxy ip DIRECT
-./bin/flclash-tui proxy services
-./bin/flclash-tui proxy services DIRECT
+./bin/clash-cli proxy ip
+./bin/clash-cli proxy ip DIRECT
+./bin/clash-cli proxy services
+./bin/clash-cli proxy services DIRECT
 ```
 
 The scripts build the active profile for inspection without starting

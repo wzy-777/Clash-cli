@@ -207,8 +207,8 @@ var chinese = map[string]string{
 	"Find process":                         "查找进程",
 	"Close on change":                      "切换后关闭连接",
 	"Only statistics":                      "仅统计代理流量",
-	"Changes are saved immediately; a running Core is reloaded.":               "修改立即保存；运行中的 Core 会重新加载。",
-	"TUN uses the privileged helper; check it with: flclash-tui helper status": "TUN 使用特权 helper；可用 flclash-tui helper status 检查。",
+	"Changes are saved immediately; a running Core is reloaded.":             "修改立即保存；运行中的 Core 会重新加载。",
+	"TUN uses the privileged helper; check it with: clash-cli helper status": "TUN 使用特权 helper；可用 clash-cli helper status 检查。",
 
 	"No proxy groups loaded. Start the core with a profile that defines proxy groups.": "没有代理组。请启动带代理组的配置。",
 	"No active connections.": "没有活动连接。",
@@ -320,9 +320,9 @@ var chinese = map[string]string{
 	"%d queries":                     "%d 条查询",
 	"  q / ctrl+c / ctrl+d     quit": "  q / ctrl+c / ctrl+d     退出",
 
-	"FlClash disclaimer": "FlClash 免责声明",
-	`Before using FlClash ("the Software"), read this statement carefully. Continuing means you have read and understood it. If you do not agree, exit now.`:                                                                                       "在使用 FlClash（以下简称“本软件”）前，请仔细阅读本声明。继续使用表示你已阅读并理解本声明；如不同意，请立即退出。",
-	"FlClash is an open-source network proxy client built on the Clash.Meta (mihomo) core. It provides local configuration and routing tools only, and no proxy server, node, subscription, or network access service.":                            "本软件是基于 Clash.Meta（mihomo）内核的开源网络代理客户端，仅提供本地配置与分流工具，不提供任何代理服务器、节点、订阅或网络接入服务。",
+	"Clash CLI disclaimer": "Clash CLI 免责声明",
+	`Before using Clash CLI ("the Software"), read this statement carefully. Continuing means you have read and understood it. If you do not agree, exit now.`:                                                                                     "在使用 Clash CLI（以下简称“本软件”）前，请仔细阅读本声明。继续使用表示你已阅读并理解本声明；如不同意，请立即退出。",
+	"Clash CLI is an open-source network proxy client built on the Clash.Meta (mihomo) core. It provides local configuration and routing tools only, and no proxy server, node, subscription, or network access service.":                          "本软件是基于 Clash.Meta（mihomo）内核的开源网络代理客户端，仅提供本地配置与分流工具，不提供任何代理服务器、节点、订阅或网络接入服务。",
 	"You are responsible for complying with the law where you live and for everything you do with the Software. Subscriptions, configurations, rule sets, scripts, and external links come from third parties and are not reviewed or guaranteed.": "你须自行遵守所在国家或地区的法律法规，并对使用本软件的全部行为负责。订阅、配置、规则集、脚本及外部链接由第三方提供，未经过审查或担保。",
 	"The Software is provided as is, without warranty. It does not collect or upload your subscription URLs, node details, configurations, visited sites, connection records, traffic content, or logs.":                                           "本软件按“现状”提供，不附带任何担保。本软件不会收集或上传你的订阅地址、节点信息、配置内容、访问的网站、连接记录、流量内容和日志。",
 	"The Software is licensed under GPL-3.0. This statement adds no term beyond that license and does not limit the rights it grants you.":                                                                                                         "本软件以 GPL-3.0 协议开源。本声明不是该协议之外的附加条款，也不限制该协议授予你的任何权利。",

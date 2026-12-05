@@ -13,17 +13,17 @@ import (
 )
 
 func TestDefaultCorePath(t *testing.T) {
-	t.Setenv(corePathEnv, "/opt/flclash/flclash-tui-core")
+	t.Setenv(corePathEnv, "/opt/clash-cli/clash-cli-core")
 	got, err := DefaultCorePath()
 	if err != nil {
 		t.Fatalf("DefaultCorePath() error = %v", err)
 	}
-	if got != "/opt/flclash/flclash-tui-core" {
+	if got != "/opt/clash-cli/clash-cli-core" {
 		t.Fatalf("DefaultCorePath() = %q, want the environment override", got)
 	}
 
 	candidates := corePathCandidates()
-	want := map[string]bool{defaultCorePath: false, "/usr/local/lib/flclash-tui/flclash-tui-core": false}
+	want := map[string]bool{defaultCorePath: false, "/usr/local/lib/clash-cli/clash-cli-core": false}
 	for _, candidate := range candidates {
 		if _, ok := want[candidate]; ok {
 			want[candidate] = true
@@ -38,7 +38,7 @@ func TestDefaultCorePath(t *testing.T) {
 
 func newTestCorePath(t *testing.T) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "flclash-tui-core")
+	path := filepath.Join(t.TempDir(), "clash-cli-core")
 	if err := os.WriteFile(path, []byte("core"), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -186,7 +186,7 @@ func TestValidSessionID(t *testing.T) {
 
 func TestValidSocketAddress(t *testing.T) {
 	for _, address := range []string{
-		"/run/user/4242/flclash-tui/core-0123456789abcdef0123456789abcdef.sock",
+		"/run/user/4242/clash-cli/core-0123456789abcdef0123456789abcdef.sock",
 		"/tmp/helper.sock",
 	} {
 		if !validSocketAddress(address) {

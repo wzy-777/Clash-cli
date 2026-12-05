@@ -12,19 +12,19 @@ if [[ "$target" != linux/* ]]; then
 fi
 arch="${target#linux/}"
 out="${OUT_DIR:-dist}"
-stage_name="flclash-tui-$version-linux-$arch"
+stage_name="clash-cli-$version-linux-$arch"
 stage="$out/$stage_name"
 archive="$out/$stage_name.tar.gz"
 
-for binary in flclash-tui flclash-tui-core flclash-tui-helper; do
+for binary in clash-cli clash-cli-core clash-cli-helper; do
   if [[ ! -x "bin/$binary" ]]; then
     echo "missing bin/$binary; run make bundle first" >&2
     exit 1
   fi
 done
 
-core_hash="$(sha256sum bin/flclash-tui-core | cut -d' ' -f1)"
-if ! grep -a -F -q "$core_hash" bin/flclash-tui-helper; then
+core_hash="$(sha256sum bin/clash-cli-core | cut -d' ' -f1)"
+if ! grep -a -F -q "$core_hash" bin/clash-cli-helper; then
   echo "helper does not embed the current core hash ($core_hash)" >&2
   exit 1
 fi
@@ -35,10 +35,10 @@ fi
 
 rm -rf "$stage"
 mkdir -p "$stage"
-cp bin/flclash-tui bin/flclash-tui-core bin/flclash-tui-helper "$stage/"
+cp bin/clash-cli bin/clash-cli-core bin/clash-cli-helper "$stage/"
 cp -R ../assets "$stage/assets"
 cp README.md ../LICENSE "$stage/"
-chmod 0755 "$stage/flclash-tui" "$stage/flclash-tui-core" "$stage/flclash-tui-helper"
+chmod 0755 "$stage/clash-cli" "$stage/clash-cli-core" "$stage/clash-cli-helper"
 
 mkdir -p "$out"
 tar -C "$out" -czf "$archive" "$stage_name"

@@ -7,9 +7,9 @@ import (
 	"github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v3"
 
-	"github.com/chen08209/flclash-tui/internal/catalog"
-	"github.com/chen08209/flclash-tui/internal/customprofile"
-	"github.com/chen08209/flclash-tui/internal/runtimecfg"
+	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
+	"github.com/wzy-777/Clash-cli/tui/internal/customprofile"
+	"github.com/wzy-777/Clash-cli/tui/internal/runtimecfg"
 )
 
 func runtimeInput(configPath string, settings Settings, store *catalog.Store) (runtimecfg.Input, error) {

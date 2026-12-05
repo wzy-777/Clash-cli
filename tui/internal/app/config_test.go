@@ -78,7 +78,7 @@ proxy-groups:
 	if len(config.Groups) != 1 || config.Groups[0].Name != "group" {
 		t.Fatalf("groups changed: %+v", config.Groups)
 	}
-	if !config.Tun.Enable || config.Tun.Device != "FlClashTUI" || config.Tun.Stack != "mixed" || !config.Tun.AutoRoute {
+	if !config.Tun.Enable || config.Tun.Device != "ClashCLI" || config.Tun.Stack != "mixed" || !config.Tun.AutoRoute {
 		t.Fatalf("unexpected tun config: %+v", config.Tun)
 	}
 	if len(config.Tun.DNSHijack) != 1 || config.Tun.DNSHijack[0] != "any:53" {

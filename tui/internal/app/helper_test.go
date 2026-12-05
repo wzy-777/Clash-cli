@@ -11,13 +11,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/chen08209/flclash-tui/internal/helperclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/helperclient"
 )
 
 func TestHelperStatusUsesConfiguredSocketAndCore(t *testing.T) {
 	dir := t.TempDir()
 	socketPath := filepath.Join(dir, "helper.sock")
-	corePath := filepath.Join(dir, "flclash-tui-core")
+	corePath := filepath.Join(dir, "clash-cli-core")
 	if err := os.WriteFile(corePath, []byte("core"), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -39,14 +39,14 @@ func TestHelperStatusUsesConfiguredSocketAndCore(t *testing.T) {
 			fmt.Fprint(w, `{"code":"coreSha256Mismatch","message":"Core SHA256 mismatch"}`)
 			return
 		}
-		w.Header().Set("x-flclash-helper-protocol", helperclient.ProtocolVersion)
-		fmt.Fprint(w, "/usr/lib/flclash-tui/flclash-tui-helper")
+		w.Header().Set("x-clash-cli-helper-protocol", helperclient.ProtocolVersion)
+		fmt.Fprint(w, "/usr/lib/clash-cli/clash-cli-helper")
 	})}
 	go func() { _ = server.Serve(listener) }()
 	defer server.Close()
 
-	t.Setenv("FLCLASH_TUI_HELPER_SOCKET", socketPath)
-	t.Setenv("FLCLASH_TUI_CORE", corePath)
+	t.Setenv("CLASH_CLI_HELPER_SOCKET", socketPath)
+	t.Setenv("CLASH_CLI_CORE", corePath)
 	application, err := New(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -65,7 +65,7 @@ func TestHelperStatusUsesConfiguredSocketAndCore(t *testing.T) {
 }
 
 func TestVerifyInstallableHelperRejectsUserOwnedBinary(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "flclash-tui-helper")
+	path := filepath.Join(t.TempDir(), "clash-cli-helper")
 	if err := os.WriteFile(path, []byte("helper"), 0o755); err != nil {
 		t.Fatal(err)
 	}

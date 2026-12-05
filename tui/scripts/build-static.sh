@@ -26,9 +26,9 @@ for target in "${targets[@]}"; do
       exit 1
       ;;
   esac
-  name="flclash-tui-$os-$arch"
+  name="clash-cli-$os-$arch"
   echo "building $out/$name"
   CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath \
     -ldflags "-s -w -X main.version=$version" \
-    -o "$out/$name" ./cmd/flclash-tui
+    -o "$out/$name" ./cmd/clash-cli
 done

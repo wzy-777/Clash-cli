@@ -46,9 +46,9 @@ func TestCompareVersions(t *testing.T) {
 func TestParseChecksum(t *testing.T) {
 	sums := strings.Join([]string{
 		"0000000000000000000000000000000000000000000000000000000000000000  other.tar.gz",
-		"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789 *dist/flclash-tui-0.2.0-linux-amd64.tar.gz",
+		"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789 *dist/clash-cli-0.2.0-linux-amd64.tar.gz",
 	}, "\n")
-	got, ok := ParseChecksum([]byte(sums), "flclash-tui-0.2.0-linux-amd64.tar.gz")
+	got, ok := ParseChecksum([]byte(sums), "clash-cli-0.2.0-linux-amd64.tar.gz")
 	if !ok {
 		t.Fatal("checksum was not parsed")
 	}
@@ -66,7 +66,7 @@ func TestLatestFallsBackToReleaseRedirect(t *testing.T) {
 		case "/api":
 			http.Error(writer, "rate limited", http.StatusForbidden)
 		case "/releases/latest":
-			http.Redirect(writer, request, serverURL(request)+"/chen08209/FlClash/releases/tag/v0.3.0", http.StatusFound)
+			http.Redirect(writer, request, serverURL(request)+"/wzy-777/Clash-cli/releases/tag/v0.3.0", http.StatusFound)
 		default:
 			http.NotFound(writer, request)
 		}
@@ -93,10 +93,10 @@ func TestLatestFromAPIAndAssetSelection(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		_, _ = writer.Write([]byte(`{
 			"tag_name": "v0.2.0",
-			"html_url": "https://github.com/chen08209/FlClash/releases/tag/v0.2.0",
+			"html_url": "https://github.com/wzy-777/Clash-cli/releases/tag/v0.2.0",
 			"assets": [
-				{"name": "flclash-tui-0.2.0-linux-amd64.tar.gz", "browser_download_url": "https://example.test/tar"},
-				{"name": "flclash-tui-0.2.0-linux-amd64.tar.gz.sha256", "browser_download_url": "https://example.test/tar.sha256"}
+				{"name": "clash-cli-0.2.0-linux-amd64.tar.gz", "browser_download_url": "https://example.test/tar"},
+				{"name": "clash-cli-0.2.0-linux-amd64.tar.gz.sha256", "browser_download_url": "https://example.test/tar.sha256"}
 			]
 		}`))
 	}))
@@ -107,14 +107,14 @@ func TestLatestFromAPIAndAssetSelection(t *testing.T) {
 		t.Fatal(err)
 	}
 	asset, ok := SelectAsset(release, "linux", "amd64")
-	if !ok || asset.Name != "flclash-tui-0.2.0-linux-amd64.tar.gz" {
+	if !ok || asset.Name != "clash-cli-0.2.0-linux-amd64.tar.gz" {
 		t.Fatalf("asset = %+v, ok = %v", asset, ok)
 	}
-	if DefaultAssetName(release, "darwin", "arm64") != "flclash-tui-0.2.0-darwin-arm64.tar.gz" {
+	if DefaultAssetName(release, "darwin", "arm64") != "clash-cli-0.2.0-darwin-arm64.tar.gz" {
 		t.Fatalf("fallback asset = %q", DefaultAssetName(release, "darwin", "arm64"))
 	}
-	if got := AssetCandidates("linux", "amd64", "v0.2.0"); got[0] != "flclash-tui-0.2.0-linux-amd64.tar.gz" ||
-		got[1] != "flclash-tui_0.2.0_amd64.deb" {
+	if got := AssetCandidates("linux", "amd64", "v0.2.0"); got[0] != "clash-cli-0.2.0-linux-amd64.tar.gz" ||
+		got[1] != "clash-cli_0.2.0_amd64.deb" {
 		t.Fatalf("candidates = %v", got)
 	}
 }
@@ -128,7 +128,7 @@ func TestDownloadVerifiesChecksum(t *testing.T) {
 		case "/asset":
 			_, _ = writer.Write(payload)
 		case "/asset.sha256":
-			_, _ = writer.Write([]byte(checksum + "  flclash-tui-0.2.0-linux-amd64.tar.gz\n"))
+			_, _ = writer.Write([]byte(checksum + "  clash-cli-0.2.0-linux-amd64.tar.gz\n"))
 		default:
 			http.NotFound(writer, request)
 		}
@@ -137,16 +137,16 @@ func TestDownloadVerifiesChecksum(t *testing.T) {
 	release := &Release{
 		TagName: "v0.2.0",
 		Assets: []Asset{
-			{Name: "flclash-tui-0.2.0-linux-amd64.tar.gz", URL: server.URL + "/asset"},
-			{Name: "flclash-tui-0.2.0-linux-amd64.tar.gz.sha256", URL: server.URL + "/asset.sha256"},
+			{Name: "clash-cli-0.2.0-linux-amd64.tar.gz", URL: server.URL + "/asset"},
+			{Name: "clash-cli-0.2.0-linux-amd64.tar.gz.sha256", URL: server.URL + "/asset.sha256"},
 		},
 	}
 	destination := filepath.Join(t.TempDir(), "asset.tar.gz")
-	client := Client{Repository: "chen08209/FlClash"}
+	client := Client{Repository: "wzy-777/Clash-cli"}
 	path, err := client.DownloadWithChecksum(
 		context.Background(),
 		release,
-		"flclash-tui-0.2.0-linux-amd64.tar.gz",
+		"clash-cli-0.2.0-linux-amd64.tar.gz",
 		destination,
 		true,
 	)
@@ -167,12 +167,12 @@ func TestDownloadVerifiesChecksum(t *testing.T) {
 			_, _ = writer.Write(payload)
 			return
 		}
-		_, _ = writer.Write([]byte(strings.Repeat("0", 64) + "  flclash-tui-0.2.0-linux-amd64.tar.gz\n"))
+		_, _ = writer.Write([]byte(strings.Repeat("0", 64) + "  clash-cli-0.2.0-linux-amd64.tar.gz\n"))
 	})
 	if _, err := client.DownloadWithChecksum(
 		context.Background(),
 		release,
-		"flclash-tui-0.2.0-linux-amd64.tar.gz",
+		"clash-cli-0.2.0-linux-amd64.tar.gz",
 		destination,
 		true,
 	); err == nil {
@@ -184,16 +184,16 @@ func TestDownloadVerifiesChecksum(t *testing.T) {
 }
 
 func TestInstructionsMatchTheAsset(t *testing.T) {
-	tarball := Instructions("flclash-tui-0.2.0-linux-amd64.tar.gz", "v0.2.0")
+	tarball := Instructions("clash-cli-0.2.0-linux-amd64.tar.gz", "v0.2.0")
 	if !strings.Contains(tarball, "tar -xzf") || strings.Contains(tarball, "apt install") {
 		t.Fatalf("tarball instructions = %q", tarball)
 	}
-	deb := Instructions("flclash-tui_0.2.0_amd64.deb", "v0.2.0")
+	deb := Instructions("clash-cli_0.2.0_amd64.deb", "v0.2.0")
 	if !strings.Contains(deb, "apt install") {
 		t.Fatalf("deb instructions = %q", deb)
 	}
-	binary := Instructions("flclash-tui-darwin-arm64", "v0.2.0")
-	if !strings.Contains(binary, "/usr/local/bin/flclash-tui") {
+	binary := Instructions("clash-cli-darwin-arm64", "v0.2.0")
+	if !strings.Contains(binary, "/usr/local/bin/clash-cli") {
 		t.Fatalf("binary instructions = %q", binary)
 	}
 }
@@ -202,11 +202,11 @@ func TestChecksumMissing(t *testing.T) {
 	server := httptest.NewServer(http.NotFoundHandler())
 	defer server.Close()
 	release := &Release{TagName: "v0.2.0", Assets: []Asset{
-		{Name: "flclash-tui-linux-amd64.sha256", URL: server.URL + "/missing-sha"},
+		{Name: "clash-cli-linux-amd64.sha256", URL: server.URL + "/missing-sha"},
 		{Name: "SHA256SUMS", URL: server.URL + "/missing-sums"},
 	}}
-	client := Client{Repository: "chen08209/FlClash"}
-	if _, err := client.Checksum(context.Background(), release, "flclash-tui-linux-amd64"); err == nil ||
+	client := Client{Repository: "wzy-777/Clash-cli"}
+	if _, err := client.Checksum(context.Background(), release, "clash-cli-linux-amd64"); err == nil ||
 		!strings.Contains(err.Error(), "no published SHA-256") {
 		t.Fatalf("missing checksum error = %v", err)
 	}

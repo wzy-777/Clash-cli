@@ -9,9 +9,9 @@ import (
 
 	"core"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/control"
-	"github.com/chen08209/flclash-tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/control"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
 )
 
 func newTestApp(t *testing.T) (*App, *control.FakeBackend) {

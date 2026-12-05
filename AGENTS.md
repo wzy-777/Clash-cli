@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is the terminal-only FlClash client. Read [CLAUDE.md](CLAUDE.md) and
+This repository is Clash CLI, a terminal-only fork of FlClash. Read [CLAUDE.md](CLAUDE.md) and
 [tui/README.md](tui/README.md) before changing code.
 
 - Active product: `tui/` (Go TUI, Linux primary; macOS deferred).
@@ -15,7 +15,7 @@ Build and test:
 ```bash
 git submodule update --init core/Clash.Meta
 cd tui
-go build ./cmd/flclash-tui
+go build ./cmd/clash-cli
 go vet ./...
 go test ./...
 cd ../core && go test ./...

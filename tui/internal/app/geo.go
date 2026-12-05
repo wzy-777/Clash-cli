@@ -35,7 +35,7 @@ func (a *App) UpdateGeo(resource string) error {
 }
 
 func geoAssetDirs() []string {
-	if dir := os.Getenv("FLCLASH_TUI_GEO_DIR"); dir != "" {
+	if dir := os.Getenv("CLASH_CLI_GEO_DIR"); dir != "" {
 		return []string{dir}
 	}
 	dirs := make([]string, 0, 3)
@@ -43,12 +43,12 @@ func geoAssetDirs() []string {
 		dir := filepath.Dir(executable)
 		dirs = append(dirs,
 			filepath.Join(dir, "assets", "data"),
-			filepath.Join(dir, "..", "lib", "flclash-tui", "assets", "data"),
+			filepath.Join(dir, "..", "lib", "clash-cli", "assets", "data"),
 		)
 	}
 	return append(dirs,
-		"/usr/local/lib/flclash-tui/assets/data",
-		"/usr/lib/flclash-tui/assets/data",
+		"/usr/local/lib/clash-cli/assets/data",
+		"/usr/lib/clash-cli/assets/data",
 	)
 }
 

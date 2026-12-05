@@ -1,5 +1,5 @@
 package control
 
-import "github.com/chen08209/flclash-tui/internal/app"
+import "github.com/wzy-777/Clash-cli/tui/internal/app"
 
 var _ Backend = (*app.App)(nil)

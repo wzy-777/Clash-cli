@@ -20,8 +20,8 @@ use tokio::signal::unix::{signal, SignalKind};
 use tokio::time::Sleep;
 use tokio_stream::Stream;
 
-const OWNER_UID_ENV: &str = "FLCLASH_HELPER_OWNER_UID";
-const OWNER_GID_ENV: &str = "FLCLASH_HELPER_OWNER_GID";
+const OWNER_UID_ENV: &str = "CLASH_CLI_HELPER_OWNER_UID";
+const OWNER_GID_ENV: &str = "CLASH_CLI_HELPER_OWNER_GID";
 const SOCKET_MODE: u32 = 0o660;
 const ACCEPT_RETRY_DELAY: Duration = Duration::from_secs(1);
 
@@ -281,7 +281,7 @@ fn quoted_unit_argument(path: &Path) -> String {
 fn unit_contents(executable: &Path, owner: Owner, profile: &LinuxProfile) -> String {
     let mut unit = format!(
         "[Unit]\n\
-         Description=FlClash Helper starts the FlClash Core with the privileges TUN mode needs.\n\
+         Description={description}\n\
          After=nftables.service iptables.service\n\
          StartLimitIntervalSec=60\n\
          StartLimitBurst=5\n\
@@ -300,6 +300,7 @@ fn unit_contents(executable: &Path, owner: Owner, profile: &LinuxProfile) -> Str
         uid = owner.uid,
         gid = owner.gid,
         runtime_directory = profile.runtime_dir_name,
+        description = profile.description,
     );
     if profile.harden_service {
         unit.push_str(
@@ -344,7 +345,7 @@ fn installed_owner_uid(unit: &str) -> Option<u32> {
         .and_then(|value| value.trim().parse().ok())
 }
 
-fn ensure_unit_is_free_for(unit_path: &Path, owner: Owner) -> Result<()> {
+fn ensure_unit_is_free_for(unit_path: &Path, owner: Owner, profile: &LinuxProfile) -> Result<()> {
     let existing = match fs::read_to_string(unit_path) {
         Ok(contents) => contents,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
@@ -353,7 +354,8 @@ fn ensure_unit_is_free_for(unit_path: &Path, owner: Owner) -> Result<()> {
     match installed_owner_uid(&existing) {
         Some(uid) if uid != owner.uid => bail!(
             "the Helper is already installed for UID {uid}; \
-             run `FlClashHelperService uninstall` as that user first"
+             run `{} uninstall` as that user first",
+            profile.service_name
         ),
         _ => Ok(()),
     }
@@ -364,7 +366,7 @@ fn install_service() -> Result<()> {
     ensure_root_owned(&executable)?;
     let owner = invoking_owner()?;
     let profile = profile::ACTIVE;
-    ensure_unit_is_free_for(Path::new(profile.unit_path), owner)?;
+    ensure_unit_is_free_for(Path::new(profile.unit_path), owner, profile)?;
 
     fs::write(
         profile.unit_path,
@@ -540,8 +542,8 @@ mod tests {
 
         assert!(unit.contains("ExecStart=\"/opt/FlClash/FlClashHelperService\"\n"));
         assert!(unit.contains("Group=1001\n"));
-        assert!(unit.contains("Environment=FLCLASH_HELPER_OWNER_UID=1000\n"));
-        assert!(unit.contains("Environment=FLCLASH_HELPER_OWNER_GID=1001\n"));
+        assert!(unit.contains("Environment=CLASH_CLI_HELPER_OWNER_UID=1000\n"));
+        assert!(unit.contains("Environment=CLASH_CLI_HELPER_OWNER_GID=1001\n"));
         assert!(unit.contains("RuntimeDirectory=flclash\n"));
         assert!(unit.contains("Restart=on-failure\n"));
         assert!(unit.contains("StartLimitBurst=5\n"));
@@ -554,7 +556,7 @@ mod tests {
     #[test]
     fn tui_unit_hardens_the_helper_and_its_core() {
         let unit = unit_contents(
-            Path::new("/opt/flclash-tui/flclash-tui-helper"),
+            Path::new("/opt/clash-cli/clash-cli-helper"),
             Owner {
                 uid: 1000,
                 gid: 1001,
@@ -562,7 +564,7 @@ mod tests {
             &profile::TUI_LINUX,
         );
 
-        assert!(unit.contains("RuntimeDirectory=flclash-tui\n"));
+        assert!(unit.contains("RuntimeDirectory=clash-cli\n"));
         assert!(unit.contains(
             "CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL CAP_NET_ADMIN CAP_NET_RAW \
              CAP_DAC_READ_SEARCH\n"
@@ -621,7 +623,7 @@ mod tests {
     impl TempSocket {
         fn new(name: &str) -> Self {
             let directory =
-                std::env::temp_dir().join(format!("flclash-helper-{name}-{}", std::process::id()));
+                std::env::temp_dir().join(format!("clash-cli-helper-{name}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&directory);
             fs::create_dir(&directory).unwrap();
             fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();

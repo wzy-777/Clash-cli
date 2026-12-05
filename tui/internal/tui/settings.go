@@ -8,7 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"gopkg.in/yaml.v3"
 
-	"github.com/chen08209/flclash-tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
 )
 
 type settingKind int
@@ -195,7 +195,7 @@ func (m *Model) settingsOptions(row settingRow) []string {
 }
 
 func (m *Model) settingsEditorCmd(key string, document []byte) tea.Cmd {
-	temp, err := os.CreateTemp("", "flclash-setting-*.yaml")
+	temp, err := os.CreateTemp("", "clash-cli-setting-*.yaml")
 	if err != nil {
 		return func() tea.Msg { return actionMsg{err: err} }
 	}

@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/app"
-	"github.com/chen08209/flclash-tui/internal/control"
-	"github.com/chen08209/flclash-tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/app"
+	"github.com/wzy-777/Clash-cli/tui/internal/control"
+	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
 )
 
 // Peer UID rejection needs a second local account or credential-switching
@@ -303,7 +303,7 @@ func TestDaemonUsesXDGRuntimeDir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(runtimeDir, "flclash-tui", SocketName)
+	want := filepath.Join(runtimeDir, "clash-cli", SocketName)
 	if got := server.SocketPath(); got != want {
 		t.Fatalf("socket path = %s, want %s", got, want)
 	}
@@ -339,7 +339,7 @@ func TestDefaultSocketPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := filepath.Join(runtimeDir, "flclash-tui", SocketName); got != want {
+	if want := filepath.Join(runtimeDir, "clash-cli", SocketName); got != want {
 		t.Fatalf("runtime socket path = %s, want %s", got, want)
 	}
 

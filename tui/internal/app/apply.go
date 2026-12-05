@@ -11,9 +11,9 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/chen08209/flclash-tui/internal/i18n"
-	"github.com/chen08209/flclash-tui/internal/runtimecfg"
-	"github.com/chen08209/flclash-tui/internal/service"
+	"github.com/wzy-777/Clash-cli/tui/internal/i18n"
+	"github.com/wzy-777/Clash-cli/tui/internal/runtimecfg"
+	"github.com/wzy-777/Clash-cli/tui/internal/service"
 )
 
 func (a *App) ModifySetting(key, value string) (Settings, error) {

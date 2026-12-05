@@ -3,7 +3,7 @@ package daemon
 import (
 	"time"
 
-	"github.com/chen08209/flclash-tui/internal/control"
+	"github.com/wzy-777/Clash-cli/tui/internal/control"
 )
 
 const (
