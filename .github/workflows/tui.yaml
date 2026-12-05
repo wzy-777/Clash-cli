@@ -1,0 +1,167 @@
+name: tui
+
+on:
+  push:
+    paths:
+      - 'tui/**'
+      - 'services/helper/**'
+      - 'core/host.go'
+      - 'core/server.go'
+      - '.github/workflows/tui.yaml'
+  pull_request:
+    paths:
+      - 'tui/**'
+      - 'services/helper/**'
+      - 'core/host.go'
+      - 'core/server.go'
+      - '.github/workflows/tui.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tui-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: '1.27.x'
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize Core submodule
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init --depth 1 core/Clash.Meta
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: |
+            tui/go.sum
+            tui/go.mod
+
+      - name: Check formatting
+        working-directory: tui
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo 'gofmt required for:' >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+
+      - name: Test
+        working-directory: tui
+        run: go test ./...
+
+      - name: Vet
+        working-directory: tui
+        run: go vet ./...
+
+      - name: Build
+        working-directory: tui
+        run: go build -trimpath -o /tmp/flclash-tui ./cmd/flclash-tui
+
+  helper:
+    name: Helper
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: '0'
+      CORE_NAME: flclash-tui-core
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize Core submodule
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init --depth 1 core/Clash.Meta
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: |
+            tui/go.sum
+            tui/go.mod
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Build privileged core
+        working-directory: tui
+        run: |
+          mkdir -p bin
+          cd ../core
+          go build -trimpath -ldflags '-s -w' -o ../tui/bin/flclash-tui-core ./cmd/core
+
+      - name: Check format
+        run: cargo fmt --manifest-path services/helper/Cargo.toml -- --check
+
+      - name: Test default profile
+        run: cargo test --manifest-path services/helper/Cargo.toml --locked
+
+      - name: Test TUI profile
+        run: cargo test --manifest-path services/helper/Cargo.toml --locked --features tui
+
+      - name: Build TUI helper
+        run: |
+          export CORE_SHA256="$(sha256sum tui/bin/flclash-tui-core | cut -d' ' -f1)"
+          cargo build --manifest-path services/helper/Cargo.toml --locked --release --features tui
+
+  static:
+    name: Static ${{ matrix.goos }}/${{ matrix.goarch }}
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize Core submodule
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init --depth 1 core/Clash.Meta
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: |
+            tui/go.sum
+            tui/go.mod
+
+      - name: Build static binary
+        working-directory: tui
+        run: ./scripts/build-static.sh '${{ matrix.goos }}/${{ matrix.goarch }}'
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: flclash-tui-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: tui/dist/
+          if-no-files-found: error
+          retention-days: 14

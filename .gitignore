@@ -1,0 +1,23 @@
+# Build outputs
+/tui/bin/
+/tui/dist/
+/tui/flclash-tui
+/services/helper/target/
+/dist/
+
+# Logs and editor files
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
+
+# Local environment
+env.json
+core_sha256.json
+
+# Planning artifacts
+docs/

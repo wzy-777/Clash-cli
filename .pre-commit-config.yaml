@@ -1,0 +1,14 @@
+repos:
+  - repo: local
+    hooks:
+      - id: comment-density
+        name: comment density
+        entry: tool/hooks/comment_density.sh
+        language: system
+        files: \.(go|rs|ya?ml)$
+        stages: [pre-commit]
+      - id: commit-msg-format
+        name: conventional commit message
+        entry: tool/hooks/commit_msg.sh
+        language: system
+        stages: [commit-msg]

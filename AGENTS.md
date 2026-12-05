@@ -1,0 +1,26 @@
+# AGENTS.md
+
+This repository is the terminal-only FlClash client. Read [CLAUDE.md](CLAUDE.md) and
+[tui/README.md](tui/README.md) before changing code.
+
+- Active product: `tui/` (Go TUI, Linux primary; macOS deferred).
+- Shared Go Core: `core/` and the `core/Clash.Meta` submodule.
+- Privileged TUN helper: `services/helper/` (Rust, built with `--features tui`).
+- Geo assets: `assets/data/`.
+- The Flutter, Android, and Windows tree has been removed. Do not add Flutter code or
+  run Flutter commands.
+
+Build and test:
+
+```bash
+git submodule update --init core/Clash.Meta
+cd tui
+go build ./cmd/flclash-tui
+go vet ./...
+go test ./...
+cd ../core && go test ./...
+cargo test --manifest-path ../services/helper/Cargo.toml --locked --features tui
+```
+
+The original FlClash `upstream` remote has been removed; this fork is maintained as a
+terminal-only client.
