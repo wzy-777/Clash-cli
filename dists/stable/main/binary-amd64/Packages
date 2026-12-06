@@ -1,0 +1,19 @@
+Package: clash-cli
+Version: 0.1.0
+Architecture: amd64
+Maintainer: Clash CLI <clash-cli@localhost>
+Installed-Size: 194668
+Depends: libc6 (>= 2.34), libgcc-s1
+Recommends: ca-certificates
+Filename: pool/main/c/clash-cli/clash-cli_0.1.0_amd64.deb
+Size: 69036780
+MD5sum: a723012eeb1110974c394bca764e1542
+SHA1: d3068b495c3d53f66839f890fe3a87c57bd1caaa
+SHA256: 8d2f47871067cb9cc2f3dc2b4e54c086be76f07c3d7e350f958210032620d1e5
+Section: net
+Priority: optional
+Description: Clash CLI terminal client
+ Clash CLI runs the ClashMeta Core in-process, can
+ expose it through a daemon so the proxy survives the TUI, and supports TUN
+ through a privileged helper.
+

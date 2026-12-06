@@ -1,0 +1,28 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: Clash CLI
+Label: Clash CLI
+Suite: stable
+Codename: stable
+Architectures: amd64 arm64
+Components: main
+Description: Clash CLI Debian repository
+Date: Sun, 06 Dec 2026 07:20:07 +0000
+MD5Sum:
+ 64db3429cd9c9a68805f5cd613a29fc7              648 main/binary-amd64/Packages
+ 47c173a30397877e5db507de3ee09dc0              459 main/binary-amd64/Packages.gz
+ 132c2404376798b5ca92c7e7b3bbcf50              648 main/binary-arm64/Packages
+ 07f54b2a6c1fdb8f8500467d2cdb5abe              459 main/binary-arm64/Packages.gz
+SHA256:
+ 2256a5c6c31adb7fc75fce34221608f80cdb0b49b1d345c1b76e9aef2ba873c8              648 main/binary-amd64/Packages
+ 27bb8c5502b89e6f0439ffe10e233cce0e380627c34f529cbbc6e09614f8095c              459 main/binary-amd64/Packages.gz
+ 029deed9aa4f2ef2b4795a25f854d7136fb622156693c7670c3a789d672b4152              648 main/binary-arm64/Packages
+ d6cae3dac31fa6821c13ff92a9831a76548a98cccb0d58d0fba7bfcce38f9c5a              459 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQQiu67tBfSPTx+aellTWrD7cdCyBAUCaxUMpwAKCRBTWrD7cdCy
+BGHwAQDyEvQR+IiMvO8gDyM2s/XYxENVVQ4lM5UvRwSxm/eqnwD/Xbw6i7Pf8Chj
+C0lyXgxcni0nQJPy/5prEc89EecAeAA=
+=LTKb
+-----END PGP SIGNATURE-----
