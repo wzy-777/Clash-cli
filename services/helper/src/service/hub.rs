@@ -1500,8 +1500,10 @@ mod tests {
 
     #[test]
     fn verifies_core_sha256_in_all_build_modes() {
-        let path =
-            std::env::temp_dir().join(format!("clash-cli-helper-core-sha256-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "clash-cli-helper-core-sha256-{}",
+            std::process::id()
+        ));
         let mut file = File::create(&path).unwrap();
         file.write_all(b"test").unwrap();
         drop(file);
@@ -1608,7 +1610,11 @@ mod tests {
                     .is_none());
             }
         }
-        for host in ["127.0.0.1:47890", "localhost:47890", "ClashCLIHelperService"] {
+        for host in [
+            "127.0.0.1:47890",
+            "localhost:47890",
+            "ClashCLIHelperService",
+        ] {
             let response = warp::test::request()
                 .path("/logs")
                 .header("host", host)
@@ -1720,8 +1726,10 @@ mod tests {
     fn tui_core_verification_requires_a_plain_regular_file() {
         use std::os::unix::fs::PermissionsExt;
 
-        let directory =
-            std::env::temp_dir().join(format!("clash-cli-helper-core-check-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!(
+            "clash-cli-helper-core-check-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&directory);
         std::fs::create_dir(&directory).unwrap();
         let path = directory.join("core");
