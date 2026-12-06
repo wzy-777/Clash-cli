@@ -436,6 +436,7 @@ func settingsChanges(current, updated app.Settings) []settingChange {
 	addBool("external-controller", current.ExternalController, updated.ExternalController)
 	addString("external-controller-address", current.ExternalControllerAddress, updated.ExternalControllerAddress)
 	addString("external-controller-secret", current.ExternalControllerSecret, updated.ExternalControllerSecret)
+	addBool("external-ui", current.ExternalUI, updated.ExternalUI)
 	addJSON("hosts", current.Hosts, updated.Hosts)
 	addBool("unified-delay", current.UnifiedDelay, updated.UnifiedDelay)
 	addBool("tcp-concurrent", current.TCPConcurrent, updated.TCPConcurrent)

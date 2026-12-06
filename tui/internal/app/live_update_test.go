@@ -3,6 +3,7 @@ package app
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
@@ -131,6 +132,29 @@ func TestModifySettingsPatchesLiveFields(t *testing.T) {
 	}
 	if update.GeoXURL["geoip"] != "https://example.test/geoip.dat" {
 		t.Fatalf("geo URLs = %v", update.GeoXURL)
+	}
+}
+
+func TestModifySettingsReloadsConfigForDashboard(t *testing.T) {
+	application, backend := liveTestApp(t)
+	err := application.ModifySettings(func(settings Settings) Settings {
+		settings.ExternalController = true
+		settings.ExternalControllerSecret = "secret"
+		settings.ExternalUI = true
+		return settings
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(backend.calls) != 1 || backend.calls[0] != "SetupConfig" {
+		t.Fatalf("calls = %v, want one SetupConfig", backend.calls)
+	}
+	data, err := os.ReadFile(application.configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), "external-ui: "+filepath.Join(application.DataDir, "ui")) {
+		t.Fatalf("runtime config does not serve the dashboard directory:\n%s", data)
 	}
 }
 

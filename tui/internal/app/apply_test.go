@@ -106,6 +106,34 @@ func TestApplySettingExternalController(t *testing.T) {
 	}
 }
 
+func TestApplySettingExternalUI(t *testing.T) {
+	settings := defaultSettings()
+	if _, err := ApplySetting(settings, "external-ui", "true"); err == nil {
+		t.Fatal("dashboard accepted while the controller is disabled")
+	}
+	updated, err := ApplySetting(settings, "external-controller", "true")
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated, err = ApplySetting(updated, "external-ui", "true")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !updated.ExternalUI {
+		t.Fatal("dashboard was not enabled")
+	}
+	if _, err := ApplySetting(updated, "external-controller", "false"); err == nil {
+		t.Fatal("controller was disabled while the dashboard is enabled")
+	}
+	updated, err = ApplySetting(updated, "external-ui", "false")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ApplySetting(updated, "external-controller", "false"); err != nil {
+		t.Fatalf("controller could not be disabled after the dashboard: %v", err)
+	}
+}
+
 func TestApplySettingDocuments(t *testing.T) {
 	settings := defaultSettings()
 	updated, err := ApplySetting(settings, "hosts", "example.com: 1.2.3.4\nmulti.test: [5.6.7.8, 9.9.9.9]\n")

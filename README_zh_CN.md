@@ -16,8 +16,9 @@ Linux 的 TUN 模式会使用特权 Rust helper。当前以 Linux 为主；macOS
 - Linux TUN（helper 提权）与 Linux/macOS 系统代理。
 - WebDAV 备份/恢复、仅恢复配置、更新检查、流量/内存详情、IP 质量与服务探测，
   以及七种界面语言。
+- 可选浏览器面板（Metacubexd），由外部控制器在 `/ui/` 提供。
 - 可脚本化命令：profiles、proxy、providers、rule-providers、geo、settings、filters、
-  scripts、webdav、helper、daemon、backup、restore、update、check。
+  scripts、webdav、helper、daemon、dashboard、backup、restore、update、check。
 
 ## 构建与运行
 

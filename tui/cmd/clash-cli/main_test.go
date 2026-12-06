@@ -1,6 +1,8 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
 	"errors"
 	"io"
 	"net/http"
@@ -57,6 +59,41 @@ func TestAttachFlagBeforeSubcommandRoutesInsteadOfStartingTUI(t *testing.T) {
 	}
 	if got := exitCode(err); got != control.ExitUnavailable {
 		t.Fatalf("exit code = %d, want %d", got, control.ExitUnavailable)
+	}
+}
+
+func TestDashboardInstallCommand(t *testing.T) {
+	var buffer bytes.Buffer
+	writer := zip.NewWriter(&buffer)
+	file, err := writer.Create("metacubexd-gh-pages/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := file.Write([]byte("<h1>dashboard</h1>")); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write(buffer.Bytes())
+	}))
+	defer server.Close()
+
+	dataDir := t.TempDir()
+	if err := run([]string{"dashboard", "install", "-url", server.URL, "-data-dir", dataDir}); err != nil {
+		t.Fatal(err)
+	}
+	settings, err := app.LoadSettings(dataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !settings.ExternalController || !settings.ExternalUI {
+		t.Fatalf("dashboard did not enable the controller and UI: %+v", settings)
+	}
+	page, err := os.ReadFile(filepath.Join(dataDir, "ui", "index.html"))
+	if err != nil || string(page) != "<h1>dashboard</h1>" {
+		t.Fatalf("installed page = %q, %v", page, err)
 	}
 }
 

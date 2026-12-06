@@ -85,6 +85,7 @@ func TestDaemonAppModifySettingsSendsOnlyChanges(t *testing.T) {
 	err := application.ModifySettings(func(settings app.Settings) app.Settings {
 		settings.MixedPort = 8899
 		settings.Tun = true
+		settings.ExternalUI = true
 		return settings
 	})
 	if err != nil {
@@ -97,7 +98,7 @@ func TestDaemonAppModifySettingsSendsOnlyChanges(t *testing.T) {
 			keys[call.Args[0]] = call.Args[1]
 		}
 	}
-	want := map[string]string{"mixed-port": "8899", "tun": "true"}
+	want := map[string]string{"mixed-port": "8899", "tun": "true", "external-ui": "true"}
 	if !reflect.DeepEqual(keys, want) {
 		t.Fatalf("settings changes = %v, want %v", keys, want)
 	}

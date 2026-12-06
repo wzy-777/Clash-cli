@@ -66,9 +66,12 @@ Implemented:
   `ja_JP` are accepted.
 - Traffic, total traffic, and memory.
 - Settings page: mixed port, mode, log level, LAN, IPv6, TUN and TUN stack,
-  system proxy, test URL, delay timeout, certificate verification, subscription
-  auto-update, the daemon user service, scheduled WebDAV backup, and geo update
-  settings.
+  system proxy, the external controller and secret, an optional web dashboard,
+  test URL, delay timeout, certificate verification, subscription auto-update,
+  the daemon user service, scheduled WebDAV backup, and geo update settings.
+- Optional web dashboard: `dashboard install` downloads Metacubexd into
+  `<data-dir>/ui`, and the Core serves it from the external controller at
+  `/ui/`. Profiles cannot point the controller at their own UI files.
 - TUN through the `clash-cli` helper: the Core runs as the installing user
   with only `CAP_NET_ADMIN` and `CAP_NET_RAW`, and the app talks to it over a
   session-scoped Unix socket.
@@ -345,6 +348,10 @@ Scriptable commands share the same data directory and settings:
 ./bin/clash-cli settings set http-port 8080
 ./bin/clash-cli settings set authentication true
 ./bin/clash-cli settings set external-controller true
+./bin/clash-cli settings set external-ui true
+./bin/clash-cli dashboard install
+./bin/clash-cli dashboard install -listen 0.0.0.0:9090
+./bin/clash-cli dashboard status
 ./bin/clash-cli settings set append-system-dns true
 ./bin/clash-cli settings edit hosts
 ./bin/clash-cli settings edit app-dns
@@ -384,7 +391,8 @@ Scriptable commands share the same data directory and settings:
 `settings set` accepts `mixed-port`, `http-port`, `socks-port`, `redir-port`,
 `tproxy-port`, `authentication`, `auth-username`, `auth-password`,
 `external-controller`, `external-controller-address`,
-`external-controller-secret`, `mode`, `log-level`, `allow-lan`, `ipv6`, `tun`,
+`external-controller-secret`, `external-ui`, `mode`, `log-level`,
+`allow-lan`, `ipv6`, `tun`,
 `tun-stack`, `find-process-mode` (`always`, `strict`, `off`),
 `close-connections-on-change`, `only-statistics-proxy`, `interface-name-mode`,
 `interface-name`, `bypass-private-route`, `disable-keep-alive`,
@@ -401,7 +409,10 @@ Scriptable commands share the same data directory and settings:
 range from 1024 to 49151; `0` disables the optional HTTP, SOCKS, redir, and
 tproxy listeners. Enabling authentication or the external controller generates
 missing credentials. The controller listens on `127.0.0.1:9090` by default and
-never writes skip-auth prefixes. Hosts, DNS/TUN app-wide overrides, TUN
+never writes skip-auth prefixes. `external-ui` requires the external controller
+and makes it serve `<data-dir>/ui` at `/ui/`; `dashboard install` populates that
+directory. Toggling `external-ui` reloads the runtime config. Hosts, DNS/TUN
+app-wide overrides, TUN
 interface and keep-alive fields, the geodata loader, and the User-Agent list
 reload the runtime config; mode, log level, LAN, IPv6, ports, delay options,
 authentication, connection settings, and the geo update URLs and interval patch
@@ -416,6 +427,32 @@ profile beneath its own TUN values. `proxy list` and `proxy select` apply the
 active profile without starting listeners, so they do not touch the system
 proxy; a selection is stored in `settings.json` and applied the next time the
 Core starts. A `-data-dir` flag may be placed before or after the subcommand.
+
+## Web dashboard
+
+The Core can host an optional browser dashboard under `/ui/`; it never serves a
+dashboard from profile files. Install and enable it in one step:
+
+```bash
+./bin/clash-cli dashboard install
+```
+
+This downloads Metacubexd's static build into `<data-dir>/ui`, points its
+default backend at the page origin, turns on the external controller if needed,
+and sets `external-ui`. The command prints the controller secret and the
+dashboard URL. Use `-listen host:port` to bind the
+controller for LAN access, for example:
+
+```bash
+./bin/clash-cli dashboard install -listen 0.0.0.0:9090
+```
+
+Then open `http://<controller-address>/ui/` and enter the controller address and
+secret. `dashboard status` reports whether a dashboard is installed and prints
+the URL. `-url` overrides the archive source; the default is Metacubexd's
+gh-pages build, and the archive is not checksum-verified. The `external-ui`
+setting controls serving without reinstalling; `settings set external-ui false`
+switches `/ui/` back to a disabled fallback page.
 
 ## Custom profiles
 

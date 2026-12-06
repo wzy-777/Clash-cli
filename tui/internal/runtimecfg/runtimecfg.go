@@ -61,6 +61,9 @@ type Input struct {
 	ExternalController        bool
 	ExternalControllerAddress string
 	ExternalControllerSecret  string
+	// ExternalUIDir is app-owned. It points at the installed dashboard or at
+	// an empty fallback directory when the dashboard is disabled.
+	ExternalUIDir string
 
 	UnifiedDelay      bool
 	TCPConcurrent     bool
@@ -363,6 +366,9 @@ func applyForced(document map[string]any, input Input) {
 		document["external-controller"] = ""
 		document["secret"] = ""
 	}
+	document["external-ui"] = input.ExternalUIDir
+	document["external-ui-url"] = ""
+	document["external-ui-name"] = ""
 	switch input.InterfaceNameMode {
 	case "clear":
 		document["interface-name"] = ""

@@ -108,6 +108,7 @@ type Settings struct {
 	ExternalController        bool   `json:"external_controller"`
 	ExternalControllerAddress string `json:"external_controller_address"`
 	ExternalControllerSecret  string `json:"external_controller_secret"`
+	ExternalUI                bool   `json:"external_ui"`
 
 	Hosts           map[string]string `json:"hosts"`
 	UnifiedDelay    bool              `json:"unified_delay"`
@@ -259,6 +260,9 @@ func (s Settings) withDefaults() Settings {
 	}
 	if s.SelectedMap == nil {
 		s.SelectedMap = map[string]string{}
+	}
+	if !s.ExternalController {
+		s.ExternalUI = false
 	}
 	if s.UserAgent != "" && !containsString(s.UserAgents, s.UserAgent) {
 		s.UserAgents = append(s.UserAgents, s.UserAgent)

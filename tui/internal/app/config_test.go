@@ -139,6 +139,7 @@ authentication: [profile:profile]
 	settings.ExternalController = true
 	settings.ExternalControllerAddress = "127.0.0.1:9091"
 	settings.ExternalControllerSecret = "secret"
+	settings.ExternalUI = true
 	settings.Hosts = map[string]string{"example.com": "1.2.3.4"}
 	settings.UserAgent = "agent/1"
 	settings.InterfaceNameMode = "custom"
@@ -163,6 +164,8 @@ authentication: [profile:profile]
 		Authentication []string       `yaml:"authentication"`
 		Controller     string         `yaml:"external-controller"`
 		Secret         string         `yaml:"secret"`
+		ExternalUI     string         `yaml:"external-ui"`
+		ExternalUIURL  string         `yaml:"external-ui-url"`
 		GlobalUA       string         `yaml:"global-ua"`
 		InterfaceName  string         `yaml:"interface-name"`
 		KeepAliveIdle  int            `yaml:"keep-alive-idle"`
@@ -186,6 +189,9 @@ authentication: [profile:profile]
 	}
 	if config.Controller != "127.0.0.1:9091" || config.Secret != "secret" {
 		t.Fatalf("controller = %q/%q", config.Controller, config.Secret)
+	}
+	if config.ExternalUI != filepath.Join(dir, "ui") || config.ExternalUIURL != "" {
+		t.Fatalf("external-ui = %q/%q", config.ExternalUI, config.ExternalUIURL)
 	}
 	if config.GlobalUA != "agent/1" || config.InterfaceName != "eth0" {
 		t.Fatalf("global-ua/interface-name = %q/%q", config.GlobalUA, config.InterfaceName)
@@ -250,8 +256,10 @@ ntp:
 		Providers map[string]struct {
 			Path string `yaml:"path"`
 		} `yaml:"proxy-providers"`
-		Controller string `yaml:"external-controller"`
-		NTP        struct {
+		Controller    string `yaml:"external-controller"`
+		ExternalUI    string `yaml:"external-ui"`
+		ExternalUIURL string `yaml:"external-ui-url"`
+		NTP           struct {
 			WriteToSystem bool `yaml:"write-to-system"`
 		} `yaml:"ntp"`
 	}
@@ -263,6 +271,9 @@ ntp:
 	}
 	if config.Controller != "" {
 		t.Fatalf("external-controller = %q, want empty", config.Controller)
+	}
+	if config.ExternalUI != filepath.Join(dir, "ui-off") || config.ExternalUIURL != "" {
+		t.Fatalf("external-ui = %q/%q, want the disabled directory", config.ExternalUI, config.ExternalUIURL)
 	}
 	if config.NTP.WriteToSystem {
 		t.Fatal("ntp.write-to-system was kept")

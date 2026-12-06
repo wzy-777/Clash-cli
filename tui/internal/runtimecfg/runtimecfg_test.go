@@ -107,6 +107,9 @@ dns:
         - https://doh.pub/dns-query
         - https://dns.alidns.com/dns-query
 external-controller: ""
+external-ui: ""
+external-ui-name: ""
+external-ui-url: ""
 geodata-loader: memconservative
 global-ua: clash-cli/0.1
 interface-name: ""
@@ -251,6 +254,7 @@ external-controller-unix: /tmp/clash.sock
 external-controller-pipe: clash-pipe
 external-ui: ui
 external-ui-url: https://example.com/ui.zip
+external-ui-name: metacubexd
 secret: hunter2
 authentication:
   - user:pass
@@ -271,7 +275,7 @@ func TestBuildDeniesDangerousSections(t *testing.T) {
 	for _, key := range []string{
 		"ss-config", "vmess-config", "external-controller", "external-controller-tls",
 		"external-controller-unix", "external-controller-pipe", "external-ui",
-		"external-ui-url", "secret",
+		"external-ui-url", "external-ui-name", "secret",
 	} {
 		if text := valueOf[string](t, document, key); text != "" {
 			t.Fatalf("%s = %q, want empty", key, text)
@@ -301,7 +305,7 @@ func TestBuildDeniesDangerousSections(t *testing.T) {
 		"tuic-server": true, "iptables": true, "dns.listen": true,
 		"external-controller": true, "external-controller-tls": true,
 		"external-controller-unix": true, "external-controller-pipe": true,
-		"external-ui": true, "external-ui-url": true, "secret": true,
+		"external-ui": true, "external-ui-url": true, "external-ui-name": true, "secret": true,
 		"authentication": true, "skip-auth-prefixes": true,
 	}
 	if len(result.Issues) != len(wantSections) {
@@ -319,6 +323,25 @@ func TestBuildDeniesDangerousSections(t *testing.T) {
 	}
 	if !reflect.DeepEqual(gotSections, wantSections) {
 		t.Fatalf("issue sections = %v, want %v", gotSections, wantSections)
+	}
+}
+
+func TestBuildUsesAppOwnedDashboardDirectory(t *testing.T) {
+	input := inputFor(`external-ui: /tmp/profile-ui
+external-ui-url: https://example.com/ui.zip
+external-ui-name: profile-ui
+`)
+	input.ExternalUIDir = "/tmp/app-ui"
+	result := buildOK(t, input)
+	document := decodeDocument(t, result.YAML)
+
+	if text := valueOf[string](t, document, "external-ui"); text != "/tmp/app-ui" {
+		t.Fatalf("external-ui = %q, want the app directory", text)
+	}
+	for _, key := range []string{"external-ui-url", "external-ui-name"} {
+		if text := valueOf[string](t, document, key); text != "" {
+			t.Fatalf("%s = %q, want empty", key, text)
+		}
 	}
 }
 
@@ -354,7 +377,7 @@ func TestBuildAllowsInboundsButKeepsHostChangesDisabled(t *testing.T) {
 	}
 	for _, key := range []string{
 		"external-controller", "external-controller-tls", "external-controller-unix",
-		"external-controller-pipe", "external-ui", "external-ui-url", "secret",
+		"external-controller-pipe", "external-ui", "external-ui-url", "external-ui-name", "secret",
 	} {
 		if text := valueOf[string](t, document, key); text != "" {
 			t.Fatalf("%s = %q, want empty", key, text)

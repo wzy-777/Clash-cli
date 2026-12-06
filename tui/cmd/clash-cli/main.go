@@ -28,6 +28,7 @@ import (
 	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
 	"github.com/wzy-777/Clash-cli/tui/internal/daemon"
 	"github.com/wzy-777/Clash-cli/tui/internal/daemonclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/dashboard"
 	"github.com/wzy-777/Clash-cli/tui/internal/disclaimer"
 	"github.com/wzy-777/Clash-cli/tui/internal/format"
 	"github.com/wzy-777/Clash-cli/tui/internal/i18n"
@@ -103,6 +104,8 @@ func run(args []string) error {
 			return runHelper(env, rest[1:])
 		case "daemon":
 			return runDaemon(env, rest[1:])
+		case "dashboard":
+			return runDashboard(env, rest[1:])
 		case "update":
 			return runUpdate(rest[1:])
 		default:
@@ -1612,6 +1615,77 @@ func runRules(env commandEnv, args []string) error {
 	}
 }
 
+func runDashboard(env commandEnv, args []string) error {
+	dataDir, rest := env.takeDataDir(args)
+	if len(rest) == 0 {
+		return errors.New("usage: clash-cli dashboard install [-url URL] [-listen host:port] | status")
+	}
+	switch rest[0] {
+	case "install":
+		sourceURL, _, installArgs, err := takeStringFlag(rest[1:], "url")
+		if err != nil {
+			return err
+		}
+		listen, hasListen, installArgs, err := takeStringFlag(installArgs, "listen")
+		if err != nil {
+			return err
+		}
+		if len(installArgs) != 0 {
+			return errors.New("usage: clash-cli dashboard install [-url URL] [-listen host:port]")
+		}
+		return env.withApp(dataDir, false, func(application cliApplication) error {
+			if hasListen {
+				if _, err := app.ApplySetting(application.GetSettings(), "external-controller-address", listen); err != nil {
+					return err
+				}
+			}
+			dir, err := dashboard.Install(context.Background(), application.StorageDir(), sourceURL)
+			if err != nil {
+				return err
+			}
+			settings := application.GetSettings()
+			if !settings.ExternalController {
+				if settings, err = application.ModifySetting("external-controller", "true"); err != nil {
+					return err
+				}
+			}
+			if hasListen {
+				if settings, err = application.ModifySetting("external-controller-address", listen); err != nil {
+					return err
+				}
+			}
+			if settings, err = application.ModifySetting("external-ui", "true"); err != nil {
+				return err
+			}
+			fmt.Printf("dashboard installed in %s\n", dir)
+			if url := dashboard.URL(settings.ExternalControllerAddress); url != "" {
+				fmt.Printf("dashboard: %s\n", url)
+			}
+			fmt.Printf("external-controller-secret=%s\n", settings.ExternalControllerSecret)
+			return nil
+		})
+	case "status":
+		if len(rest) != 1 {
+			return errors.New("usage: clash-cli dashboard status")
+		}
+		return env.withApp(dataDir, false, func(application cliApplication) error {
+			settings := application.GetSettings()
+			storageDir := application.StorageDir()
+			fmt.Printf("installed=%t\n", dashboard.Installed(storageDir))
+			fmt.Printf("directory=%s\n", dashboard.Dir(storageDir))
+			fmt.Printf("external-ui=%t\n", settings.ExternalUI)
+			fmt.Printf("external-controller=%t\n", settings.ExternalController)
+			fmt.Printf("external-controller-address=%s\n", settings.ExternalControllerAddress)
+			if settings.ExternalUI && settings.ExternalController {
+				fmt.Printf("dashboard=%s\n", dashboard.URL(settings.ExternalControllerAddress))
+			}
+			return nil
+		})
+	default:
+		return fmt.Errorf("unknown dashboard command %q", rest[0])
+	}
+}
+
 func runSettings(env commandEnv, args []string) error {
 	dataDir, rest := env.takeDataDir(args)
 	if len(rest) == 0 || rest[0] == "show" {
@@ -2874,6 +2948,7 @@ func printSettings(settings app.Settings) {
 	fmt.Printf("external-controller=%t\n", settings.ExternalController)
 	fmt.Printf("external-controller-address=%s\n", settings.ExternalControllerAddress)
 	fmt.Printf("external-controller-secret=%s\n", settings.ExternalControllerSecret)
+	fmt.Printf("external-ui=%t\n", settings.ExternalUI)
 	fmt.Printf("hosts=%s\n", jsonText(settings.Hosts))
 	fmt.Printf("unified-delay=%t\n", settings.UnifiedDelay)
 	fmt.Printf("tcp-concurrent=%t\n", settings.TCPConcurrent)
@@ -3056,6 +3131,8 @@ func printUsage() {
   clash-cli daemon run [-socket path] [-start] [-accept-disclaimer]
   clash-cli daemon status|stop [-socket path]
   clash-cli daemon install-service|uninstall-service|service-status [-unit name] [-accept-disclaimer]
+  clash-cli dashboard install [-url URL] [-listen host:port]
+  clash-cli dashboard status
   clash-cli backup [--webdav [-remote <file>]] [archive-path]
   clash-cli restore [--webdav [-remote <file>]] [-profiles-only] [-strategy compatible|override] <archive-path> -yes
   clash-cli check [-config file|-url url] [-accept-disclaimer]
@@ -3088,7 +3165,8 @@ Environment:
 Settings keys:
   mixed-port, http-port, socks-port, redir-port, tproxy-port,
   authentication, auth-username, auth-password, external-controller,
-  external-controller-address, external-controller-secret, mode, log-level,
+  external-controller-address, external-controller-secret, external-ui,
+  mode, log-level,
   find-process-mode (always, strict, off), close-connections-on-change,
   only-statistics-proxy, allow-lan, ipv6, tun, tun-stack,
   interface-name-mode, interface-name, bypass-private-route,

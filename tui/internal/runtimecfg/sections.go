@@ -185,11 +185,10 @@ func denyHostChanges(document map[string]any) []Issue {
 			add(key, "profile "+key+" was cleared; the TUI owns the core API")
 		}
 	}
-	if clearText(document, "external-ui") {
-		add("external-ui", "profile external-ui was cleared; the TUI serves no controller UI")
-	}
-	if clearText(document, "external-ui-url") {
-		add("external-ui-url", "profile external-ui-url was cleared; the TUI serves no controller UI")
+	for _, key := range externalUIKeys {
+		if clearText(document, key) {
+			add(key, "profile "+key+" was cleared; the app owns the dashboard directory")
+		}
 	}
 	if clearText(document, "secret") {
 		add("secret", "profile secret was cleared; the TUI opens no controller")
@@ -208,6 +207,12 @@ var controllerKeys = []string{
 	"external-controller-tls",
 	"external-controller-unix",
 	"external-controller-pipe",
+}
+
+var externalUIKeys = []string{
+	"external-ui",
+	"external-ui-url",
+	"external-ui-name",
 }
 
 func clearText(document map[string]any, key string) bool {

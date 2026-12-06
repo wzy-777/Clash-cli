@@ -9,6 +9,7 @@ import (
 
 	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
 	"github.com/wzy-777/Clash-cli/tui/internal/customprofile"
+	"github.com/wzy-777/Clash-cli/tui/internal/dashboard"
 	"github.com/wzy-777/Clash-cli/tui/internal/runtimecfg"
 )
 
@@ -37,6 +38,7 @@ func runtimeInput(configPath string, settings Settings, store *catalog.Store) (r
 		ExternalController:        settings.ExternalController,
 		ExternalControllerAddress: settings.ExternalControllerAddress,
 		ExternalControllerSecret:  settings.ExternalControllerSecret,
+		ExternalUIDir:             runtimeDashboardDir(configPath, settings.ExternalUI),
 		UnifiedDelay:              settings.UnifiedDelay,
 		TCPConcurrent:             settings.TCPConcurrent,
 		GeodataLoader:             settings.GeodataLoader,
@@ -64,6 +66,14 @@ func runtimeInput(configPath string, settings Settings, store *catalog.Store) (r
 			"asn":     settings.ASNURL,
 		},
 	}, nil
+}
+
+func runtimeDashboardDir(configPath string, enabled bool) string {
+	dataDir := filepath.Dir(configPath)
+	if enabled {
+		return dashboard.Dir(dataDir)
+	}
+	return dashboard.DisabledDir(dataDir)
 }
 
 func writeRuntimeConfig(profilePath, configPath string, settings Settings) error {

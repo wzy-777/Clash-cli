@@ -174,6 +174,7 @@ var chinese = map[string]string{
 	"Auto start":       "开机自启",
 	"WebDAV backup":    "WebDAV 备份",
 	"WebDAV interval":  "WebDAV 间隔",
+	"Serve dashboard":  "提供网页面板",
 	"Language":         "语言",
 	"Hide IP":          "隐藏 IP",
 	"Services":         "服务",

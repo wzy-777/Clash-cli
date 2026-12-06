@@ -18,8 +18,9 @@ Flutter GUI tree has been removed; this repository is terminal-only.
 - TUN on Linux through the helper; system proxy on Linux and macOS.
 - WebDAV backup/restore, profiles-only restore, update checks, traffic/memory detail,
   IP quality and service probes, and seven UI languages.
+- Optional browser dashboard (Metacubexd) served by the external controller at `/ui/`.
 - Scriptable commands for profiles, proxies, providers, rule providers, geo, settings,
-  filters, scripts, WebDAV, helper, daemon, backup, restore, update, and check.
+  filters, scripts, WebDAV, helper, daemon, dashboard, backup, restore, update, and check.
 
 ## Build and run
 

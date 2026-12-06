@@ -309,6 +309,9 @@ func ApplySetting(settings Settings, key, value string) (Settings, error) {
 		if err != nil {
 			return settings, err
 		}
+		if !parsed && settings.ExternalUI {
+			return settings, errors.New("external-ui is enabled; disable it before the external controller")
+		}
 		settings.ExternalController = parsed
 		if parsed {
 			if settings.ExternalControllerAddress == "" {
@@ -330,6 +333,15 @@ func ApplySetting(settings Settings, key, value string) (Settings, error) {
 			return settings, errors.New("external-controller-secret must not be empty while the controller is enabled")
 		}
 		settings.ExternalControllerSecret = secret
+	case "external-ui":
+		parsed, err := parseBool(value)
+		if err != nil {
+			return settings, err
+		}
+		if parsed && !settings.ExternalController {
+			return settings, errors.New("external-ui requires the external controller; set external-controller true first")
+		}
+		settings.ExternalUI = parsed
 	case "hosts":
 		hosts, err := parseHosts(value)
 		if err != nil {

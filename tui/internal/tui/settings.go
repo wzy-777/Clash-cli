@@ -112,6 +112,7 @@ func (m *Model) settingRows() []settingRow {
 		toggleRow("External controller", "external-controller", func(s app.Settings) bool { return s.ExternalController }),
 		textRow("Controller address", "external-controller-address", func(s app.Settings) string { return s.ExternalControllerAddress }, nil),
 		textRow("Controller secret", "external-controller-secret", func(s app.Settings) string { return s.ExternalControllerSecret }, secretDisplay),
+		toggleRow("Serve dashboard", "external-ui", func(s app.Settings) bool { return s.ExternalUI }),
 		cycleRow("Mode", "mode", []string{"rule", "global", "direct"}, func(s app.Settings) string { return s.Mode }),
 		cycleRow("Log level", "log-level", []string{"debug", "info", "warning", "error"}, func(s app.Settings) string { return s.LogLevel }),
 		cycleRow("Find process mode", "find-process-mode", []string{"off", "strict", "always"}, func(s app.Settings) string { return s.FindProcessMode }),

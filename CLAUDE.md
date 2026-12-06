@@ -13,6 +13,8 @@ removed; do not add Flutter code or run Flutter commands.
   (schema 6; schema-2 through schema-5 stores upgrade in place).
 - `tui/internal/app`: App lifecycle, profile rendering, settings, scripts, providers,
   backup, route watcher, scheduler, and the daemon-facing backend.
+- `tui/internal/dashboard`: optional Metacubexd download and the app-owned `<data-dir>/ui`
+  directory served by the external controller at `/ui/`.
 - `tui/internal/runtimecfg`: every runtime YAML is forced and sanitized here.
 - `tui/internal/script`: JavaScript extension scripts evaluated with goja.
 - `tui/internal/control`, `tui/internal/daemon`, `tui/internal/daemonclient`: control
@@ -74,7 +76,8 @@ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/clash-cli-darwin ./cmd/c
   `profiles.json` remains for subscription metadata and backup compatibility.
 - **Runtime pipeline.** Load the profile source, apply the selected JavaScript extension
   script, merge per-profile overrides, add/disable rules, then run
-  `runtimecfg.Build`, which forces ports/mode/TUN and confines provider paths. The
+  `runtimecfg.Build`, which forces ports/mode/TUN, confines provider paths, and points
+  `external-ui` at the app-owned dashboard directory (or an empty fallback). The
   result is passed to `config.setup` or patched live with `config.update` when safe.
 - **Daemon.** `tui/internal/control` speaks protocol version 1 over a session-scoped Unix
   socket. It serves `app.*`, profile/rules/script/provider/settings operations, event
@@ -89,7 +92,8 @@ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/clash-cli-darwin ./cmd/c
   must keep the same key set.
 - **Data directory.** Default `~/.local/share/clash-cli`: `settings.json`,
   `profiles.json`, `store.json`, `profiles/`, `config.yaml`, `webdav.json`,
-  `scheduler-state.json`, `core.log`, and `providers/`.
+  `scheduler-state.json`, `core.log`, `providers/`, and the optional dashboard
+  `ui/` (with `ui-off/` as its disabled fallback).
 
 ## Editing rules
 

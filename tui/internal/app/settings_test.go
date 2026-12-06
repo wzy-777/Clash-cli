@@ -67,8 +67,33 @@ func TestLoadSettingsDefaultsNewFields(t *testing.T) {
 	if settings.ExternalControllerAddress != DefaultExternalControllerAddress {
 		t.Fatalf("controller address = %q", settings.ExternalControllerAddress)
 	}
+	if settings.ExternalUI {
+		t.Fatal("dashboard is enabled by default")
+	}
 	if len(settings.UserAgents) == 0 || len(settings.BypassDomain) == 0 {
 		t.Fatalf("list defaults = %v / %v", settings.UserAgents, settings.BypassDomain)
+	}
+}
+
+func TestLoadSettingsDisablesDashboardWithoutController(t *testing.T) {
+	for _, testCase := range []struct {
+		document string
+		want     bool
+	}{
+		{`{"external_controller":false,"external_ui":true}`, false},
+		{`{"external_controller":true,"external_ui":true}`, true},
+	} {
+		path := filepath.Join(t.TempDir(), "settings.json")
+		if err := os.WriteFile(path, []byte(testCase.document), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		settings, err := loadSettings(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if settings.ExternalUI != testCase.want {
+			t.Fatalf("%s: external-ui = %t, want %t", testCase.document, settings.ExternalUI, testCase.want)
+		}
 	}
 }
 

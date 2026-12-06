@@ -16,6 +16,7 @@ import (
 
 	"github.com/wzy-777/Clash-cli/tui/internal/catalog"
 	"github.com/wzy-777/Clash-cli/tui/internal/coreclient"
+	"github.com/wzy-777/Clash-cli/tui/internal/dashboard"
 	"github.com/wzy-777/Clash-cli/tui/internal/helperclient"
 	"github.com/wzy-777/Clash-cli/tui/internal/ipquality"
 	"github.com/wzy-777/Clash-cli/tui/internal/platform"
@@ -96,6 +97,9 @@ func New(dataDir string) (*App, error) {
 	}
 	profilesDir := filepath.Join(dataDir, "profiles")
 	if err := os.MkdirAll(profilesDir, 0o700); err != nil {
+		return nil, err
+	}
+	if err := dashboard.Ensure(dataDir); err != nil {
 		return nil, err
 	}
 	app := &App{
@@ -332,6 +336,7 @@ func tunNeedsRestart(previous, updated Settings) bool {
 
 func settingsNeedReload(previous, updated Settings) bool {
 	return !reflect.DeepEqual(previous.Hosts, updated.Hosts) ||
+		previous.ExternalUI != updated.ExternalUI ||
 		previous.GeodataLoader != updated.GeodataLoader ||
 		previous.InterfaceNameMode != updated.InterfaceNameMode ||
 		previous.InterfaceName != updated.InterfaceName ||

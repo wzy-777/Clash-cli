@@ -7,6 +7,8 @@ This repository is Clash CLI, a terminal-only fork of FlClash. Read [CLAUDE.md](
 - Shared Go Core: `core/` and the `core/Clash.Meta` submodule.
 - Privileged TUN helper: `services/helper/` (Rust, built with `--features tui`).
 - Geo assets: `assets/data/`.
+- Optional web dashboard: `tui/internal/dashboard`; `clash-cli dashboard install`
+  populates `<data-dir>/ui`, which the external controller serves at `/ui/`.
 - The Flutter, Android, and Windows tree has been removed. Do not add Flutter code or
   run Flutter commands.
 
