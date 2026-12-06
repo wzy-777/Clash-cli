@@ -94,11 +94,60 @@ jobs:
           path: tui/dist/clash-cli-*
           if-no-files-found: error
 
+  deb:
+    name: Debian ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          # arm64 hosted runners are free for public repositories.
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Initialize Core submodule
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init --depth 1 core/Clash.Meta
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: |
+            tui/go.sum
+            tui/go.mod
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Package
+        run: make -C tui VERSION="${GITHUB_REF_NAME#v}" package-deb
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ matrix.arch }}
+          path: |
+            tui/dist/*.deb
+            tui/dist/*.deb.sha256
+          if-no-files-found: error
+
   release:
     name: Publish release
     needs:
       - linux-amd64
       - static
+      - deb
     runs-on: ubuntu-latest
     steps:
       - name: Download artifacts
@@ -120,3 +169,57 @@ jobs:
               --title "$GITHUB_REF_NAME" \
               --generate-notes
           fi
+
+  apt-repo:
+    name: Publish apt repository
+    needs:
+      - deb
+    runs-on: ubuntu-latest
+    # Serialize repository rebuilds so concurrent tags cannot drop each other's
+    # packages when force-pushing gh-pages.
+    concurrency:
+      group: apt-repo
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dpkg-dev
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev
+
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: deb-*
+          path: debs
+          merge-multiple: true
+
+      - name: Import signing key
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APT_GPG_PRIVATE_KEY" ]; then
+            echo "::error::set the APT_GPG_PRIVATE_KEY repository secret (see tui/README.md)"
+            exit 1
+          fi
+          printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+
+      - name: Rebuild and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p site
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --depth=1 origin gh-pages
+            git archive FETCH_HEAD | tar -x -C site
+          fi
+          KEEP_VERSIONS=3 tool/apt-repo.sh site debs
+          git -C site init -q
+          git -C site checkout -q -B gh-pages
+          git -C site add -A
+          git -C site -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "apt: publish ${GITHUB_REF_NAME}"
+          git -C site push -q --force \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" gh-pages

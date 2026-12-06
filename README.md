@@ -22,6 +22,40 @@ Flutter GUI tree has been removed; this repository is terminal-only.
 - Scriptable commands for profiles, proxies, providers, rule providers, geo, settings,
   filters, scripts, WebDAV, helper, daemon, dashboard, backup, restore, update, and check.
 
+## Install on Debian/Ubuntu
+
+One command adds the signed apt repository and installs the package:
+
+```bash
+curl -fsSL https://wzy-777.github.io/Clash-cli/install.sh | sudo sh
+```
+
+After that, `sudo apt upgrade` keeps it current. The installer only writes the
+keyring and apt source, then runs `apt-get install`; read it first at
+<https://wzy-777.github.io/Clash-cli/install.sh> if you prefer. To configure
+apt manually instead:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://wzy-777.github.io/Clash-cli/clash-cli.gpg |
+  sudo tee /etc/apt/keyrings/clash-cli.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/clash-cli.gpg] https://wzy-777.github.io/Clash-cli/ stable main" |
+  sudo tee /etc/apt/sources.list.d/clash-cli.list
+sudo apt update
+sudo apt install clash-cli
+```
+
+Enable the background daemon with:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now clash-cli.service
+```
+
+Each release also attaches the `.deb` files to the GitHub release for
+offline installs. See [tui/README.md](tui/README.md#install-from-the-apt-repository)
+for the repository details.
+
 ## Build and run
 
 ```bash

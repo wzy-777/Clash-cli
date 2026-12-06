@@ -20,6 +20,38 @@ Linux 的 TUN 模式会使用特权 Rust helper。当前以 Linux 为主；macOS
 - 可脚本化命令：profiles、proxy、providers、rule-providers、geo、settings、filters、
   scripts、webdav、helper、daemon、dashboard、backup、restore、update、check。
 
+## 在 Debian/Ubuntu 上安装
+
+一条命令即可添加签名 apt 仓库并安装：
+
+```bash
+curl -fsSL https://wzy-777.github.io/Clash-cli/install.sh | sudo sh
+```
+
+之后用 `sudo apt upgrade` 即可升级。安装脚本只写入 keyring 和 apt 源，再执行
+`apt-get install`；如果希望先阅读内容，可查看
+<https://wzy-777.github.io/Clash-cli/install.sh>。也可以手动配置 apt：
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://wzy-777.github.io/Clash-cli/clash-cli.gpg |
+  sudo tee /etc/apt/keyrings/clash-cli.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/clash-cli.gpg] https://wzy-777.github.io/Clash-cli/ stable main" |
+  sudo tee /etc/apt/sources.list.d/clash-cli.list
+sudo apt update
+sudo apt install clash-cli
+```
+
+启用后台 daemon：
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now clash-cli.service
+```
+
+每次发布也会把 `.deb` 上传到 GitHub release，供离线安装。仓库细节见
+[tui/README.md](tui/README.md#install-from-the-apt-repository)。
+
 ## 构建与运行
 
 ```bash

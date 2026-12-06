@@ -237,8 +237,60 @@ come back after a reboot (with `loginctl enable-linger "$USER"`) without
 opening the TUI. `clash-cli --attach` connects the interface to it.
 
 Pushing a `v*` tag runs `.github/workflows/release.yaml`: it builds the Linux
-bundle (with the helper) and static TUI binaries for Linux arm64 and macOS
-amd64/arm64, then creates or updates the GitHub release with those files.
+bundle (with the helper), static TUI binaries for Linux arm64 and macOS
+amd64/arm64, and `.deb` packages for amd64 and arm64 (the arm64 package uses
+the `ubuntu-24.04-arm` runner). It creates or updates the GitHub release with
+the bundle, the static binaries, and the `.deb` files, then rebuilds the
+signed apt repository published from the `gh-pages` branch.
+
+### Install from the apt repository
+
+The `gh-pages` branch is a signed Debian repository, and `tool/install.sh` is
+served from its root, so one command installs the package; later releases
+arrive through `apt upgrade`:
+
+```bash
+curl -fsSL https://wzy-777.github.io/Clash-cli/install.sh | sudo sh
+```
+
+To configure apt manually instead:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://wzy-777.github.io/Clash-cli/clash-cli.gpg |
+  sudo tee /etc/apt/keyrings/clash-cli.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/clash-cli.gpg] https://wzy-777.github.io/Clash-cli/ stable main" |
+  sudo tee /etc/apt/sources.list.d/clash-cli.list
+sudo apt update
+sudo apt install clash-cli
+```
+
+`tool/apt-repo.sh` rebuilds `Packages`, `Release`, and the signatures, copies
+`tool/install.sh` to the site root, and keeps the newest three versions per
+architecture. Each release also attaches the same `.deb` files for offline
+installation.
+
+One-time repository setup:
+
+1. Create a dedicated signing key and store it as the `APT_GPG_PRIVATE_KEY`
+   secret; the workflow derives the public keyring from it:
+
+   ```bash
+   export GNUPGHOME=$(mktemp -d)
+   gpg --batch --passphrase '' --quick-gen-key 'Clash CLI apt repository' ed25519 sign never
+   gpg --armor --export-secret-keys > clash-cli-apt-signing-key.asc
+   gh secret set APT_GPG_PRIVATE_KEY < clash-cli-apt-signing-key.asc
+   gpg --armor --export > clash-cli-apt-key.asc  # keep a backup
+   ```
+
+2. Run a `v*` release so the workflow creates `gh-pages`, then enable Pages
+   for that branch (Settings → Pages → Deploy from a branch → `gh-pages` /
+   `/`), or run:
+
+   ```bash
+   gh api -X POST repos/wzy-777/Clash-cli/pages \
+     -f 'source[branch]=gh-pages' -f 'source[path]=/'
+   ```
 
 ### CI
 
