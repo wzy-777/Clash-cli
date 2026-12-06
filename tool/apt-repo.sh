@@ -115,6 +115,8 @@ gpg --batch --export "$key" > "$site/clash-cli.gpg"
 [[ -f "$script_dir/install.sh" ]] || { echo "missing $script_dir/install.sh" >&2; exit 1; }
 cp -f "$script_dir/install.sh" "$site/install.sh"
 chmod 0755 "$site/install.sh"
+[[ -f "$script_dir/site/index.html" ]] || { echo "missing $script_dir/site/index.html" >&2; exit 1; }
+cp -f "$script_dir/site/index.html" "$site/index.html"
 : > "$site/.nojekyll"
 
 echo "apt repository: $(ls "$pool" | wc -l) package(s) for ${archs[*]}"

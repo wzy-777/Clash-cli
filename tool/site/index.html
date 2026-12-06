@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clash CLI — a terminal client for ClashMeta</title>
+<meta name="description" content="Clash CLI is a terminal client for the ClashMeta (mihomo) Core: profiles, proxies, rules, TUN, and a daemon, with a signed apt repository for Debian and Ubuntu.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2c7a56">
+<link rel="canonical" href="https://wzy-777.github.io/Clash-cli/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wzy-777.github.io/Clash-cli/">
+<meta property="og:title" content="Clash CLI — a terminal client for ClashMeta">
+<meta property="og:description" content="Profiles, proxies, connections, rules, and TUN in one keyboard-driven terminal interface, with an optional daemon and a signed apt repository.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%232c7a56'/%3E%3Ctext%20x='32'%20y='45'%20font-family='monospace'%20font-size='32'%20fill='white'%20text-anchor='middle'%3E%3E_%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f4;
+    --surface: #ffffff;
+    --surface-2: #eef2ec;
+    --text: #18201a;
+    --muted: #5c675d;
+    --line: #dfe5dc;
+    --accent: #2c7a56;
+    --accent-ink: #ffffff;
+    --code-bg: #0e1511;
+    --code-text: #d8f3e3;
+    --radius: 14px;
+    --wrap: 1120px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c100d;
+      --surface: #131a15;
+      --surface-2: #1a241d;
+      --text: #e7efe8;
+      --muted: #9aa89c;
+      --line: #263228;
+      --accent: #63d29c;
+      --accent-ink: #08130d;
+      --code-bg: #070b08;
+      --code-text: #d8f3e3;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: var(--mono); }
+  code { font-size: 0.92em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  html:not([data-lang="zh"]) .zh { display: none !important; }
+  html[data-lang="zh"] .en { display: none !important; }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 20;
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 8px 12px;
+  }
+  .skip-link:focus { left: 8px; top: 8px; }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    min-height: 60px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-mark {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--mono);
+    font-size: 0.95rem;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 0.93rem;
+  }
+  .nav a { color: var(--muted); }
+  .nav a:hover { color: var(--text); text-decoration: none; }
+
+  .lang-toggle {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .lang-toggle:hover { color: var(--text); border-color: var(--accent); }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 48px;
+    align-items: start;
+    padding-top: 72px;
+    padding-bottom: 64px;
+  }
+  .hero > * { min-width: 0; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(44, 122, 86, 0.16);
+  }
+
+  h1 {
+    margin: 0 0 18px;
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .lede {
+    margin: 0 0 24px;
+    max-width: 58ch;
+    color: var(--muted);
+    font-size: clamp(1.05rem, 2vw, 1.2rem);
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .pill-link { color: var(--accent); }
+  .pill-link:hover { text-decoration: none; border-color: var(--accent); }
+
+  .install-card {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    .install-card { box-shadow: none; }
+  }
+
+  .install-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .install-head strong { display: block; font-size: 1rem; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  .tag {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+
+  .code-wrap { position: relative; }
+
+  pre {
+    margin: 0;
+    padding: 14px 54px 14px 14px;
+    overflow-x: auto;
+    border-radius: 10px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+  pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .copy {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--code-text);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .copy:hover { background: rgba(255, 255, 255, 0.16); }
+  .copy:disabled { opacity: 0.7; cursor: default; }
+
+  .hint { margin: 12px 0 0; color: var(--muted); font-size: 0.86rem; }
+  .hint a { white-space: nowrap; }
+
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
+  details .code-wrap { margin-top: 10px; }
+
+  .section {
+    padding-top: 56px;
+    padding-bottom: 56px;
+    border-top: 1px solid var(--line);
+  }
+  .section-head h2 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    letter-spacing: -0.02em;
+  }
+  .section-head p { margin: 0; max-width: 62ch; color: var(--muted); }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .card {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .split > * { min-width: 0; }
+  .split h2 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    letter-spacing: -0.02em;
+  }
+  .split p { margin: 0; color: var(--muted); }
+
+  .checks {
+    display: grid;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .checks li::before {
+    content: "✓";
+    margin-right: 8px;
+    color: var(--accent);
+  }
+
+  .code-card {
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .code-head {
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .step {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .step-number {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 0.98rem; }
+  .step p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+  footer {
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  footer p { margin: 0; max-width: 62ch; }
+  footer nav { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 640px) {
+    .nav { gap: 12px; font-size: 0.88rem; }
+    .install-card { padding: 16px; }
+    pre { font-size: 0.76rem; padding-right: 50px; }
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-top: 48px;
+      padding-bottom: 40px;
+    }
+    .split { grid-template-columns: 1fr; }
+  }
+</style>
+<script>
+  (function () {
+    var lang = "en";
+    try {
+      var saved = localStorage.getItem("clash-cli-lang");
+      if (saved === "zh" || saved === "en") {
+        lang = saved;
+      } else if ((navigator.language || "").toLowerCase().indexOf("zh") === 0) {
+        lang = "zh";
+      }
+    } catch (e) {}
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main"><span class="en">Skip to content</span><span class="zh">跳到正文</span></a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">&gt;_</span>
+      <span>Clash CLI</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#features"><span class="en">Features</span><span class="zh">功能</span></a>
+      <a href="#install"><span class="en">Install</span><span class="zh">安装</span></a>
+      <a href="#daemon"><span class="en">Daemon</span><span class="zh">守护进程</span></a>
+      <a href="https://github.com/wzy-777/Clash-cli#readme"><span class="en">Docs</span><span class="zh">文档</span></a>
+      <a href="https://github.com/wzy-777/Clash-cli">GitHub</a>
+      <button class="lang-toggle" id="lang-toggle" type="button">
+        <span class="en">中文</span><span class="zh">English</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="en">Linux · terminal-native</span>
+        <span class="zh">Linux · 终端原生</span>
+      </p>
+      <h1>Clash CLI</h1>
+      <p class="lede en">A terminal client for the ClashMeta (mihomo) Core. Profiles, proxies, connections, rules, and TUN in one keyboard-driven interface, with an optional daemon that keeps the proxy running after the TUI closes.</p>
+      <p class="lede zh">面向 ClashMeta（mihomo）内核的终端客户端。配置、代理、连接、规则和 TUN 集中在一个键盘驱动的界面里；可选 daemon 让代理在关闭 TUI 后继续运行。</p>
+      <div class="pills">
+        <span class="pill">amd64 · arm64</span>
+        <span class="pill">GPL-3.0</span>
+        <a class="pill pill-link" href="https://github.com/wzy-777/Clash-cli/releases/latest"><span id="version"><span class="en">latest release</span><span class="zh">最新版本</span></span></a>
+      </div>
+    </div>
+
+    <div class="install-card" id="install">
+      <div class="install-head">
+        <div>
+          <strong><span class="en">Quick install</span><span class="zh">快速安装</span></strong>
+          <span class="muted">Debian / Ubuntu</span>
+        </div>
+        <span class="tag">apt</span>
+      </div>
+      <div class="code-wrap">
+        <pre><code id="install-one">curl -fsSL https://wzy-777.github.io/Clash-cli/<wbr>install.sh | sudo sh</code></pre>
+        <button class="copy" data-copy="install-one" type="button" aria-label="Copy install command">
+          <span class="en">Copy</span><span class="zh">复制</span>
+        </button>
+      </div>
+      <p class="hint en">Adds the signed apt repository and installs <code>clash-cli</code>; later updates arrive through <code>sudo apt upgrade</code>.</p>
+      <p class="hint zh">添加签名 apt 仓库并安装 <code>clash-cli</code>；之后用 <code>sudo apt upgrade</code> 升级。</p>
+
+      <details>
+        <summary><span class="en">Manual apt setup</span><span class="zh">手动配置 apt</span></summary>
+        <div class="code-wrap">
+          <pre><code id="install-manual">sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://wzy-777.github.io/Clash-cli/clash-cli.gpg | sudo tee /etc/apt/keyrings/clash-cli.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/clash-cli.gpg] https://wzy-777.github.io/Clash-cli/ stable main" | sudo tee /etc/apt/sources.list.d/clash-cli.list
+sudo apt update && sudo apt install clash-cli</code></pre>
+          <button class="copy" data-copy="install-manual" type="button" aria-label="Copy manual apt setup">
+            <span class="en">Copy</span><span class="zh">复制</span>
+          </button>
+        </div>
+      </details>
+
+      <p class="hint en">Prefer offline packages? Every release publishes <code>.deb</code> files for amd64 and arm64: <a href="https://github.com/wzy-777/Clash-cli/releases/latest">GitHub Releases</a>.</p>
+      <p class="hint zh">需要离线安装？每个版本都提供 amd64 / arm64 的 <code>.deb</code>：<a href="https://github.com/wzy-777/Clash-cli/releases/latest">GitHub Releases</a>。</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="features">
+    <div class="section-head">
+      <h2 class="en">Everything in one terminal</h2>
+      <h2 class="zh">一个终端，全部搞定</h2>
+      <p class="en">Nine pages, subscription and custom profiles, extension scripts, provider management, backups, and an optional browser dashboard — all in the same interface.</p>
+      <p class="zh">九个页面、订阅与自定义配置、扩展脚本、provider 管理、备份和可选浏览器面板，全部集中在同一个界面里。</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <h3 class="en">Nine pages, one keyboard</h3>
+        <h3 class="zh">九个页面，全键盘操作</h3>
+        <p class="en">Dashboard, proxies, connections, logs, profiles, settings, DNS, rules, and IP quality.</p>
+        <p class="zh">概览、代理、连接、日志、配置、设置、DNS、规则、IP 质量。</p>
+      </article>
+      <article class="card">
+        <h3 class="en">Profiles from anywhere</h3>
+        <h3 class="zh">配置来源不限</h3>
+        <p class="en">Local YAML, subscription URLs, share links, and structured custom profiles backed by <code>store.json</code>.</p>
+        <p class="zh">本地 YAML、订阅链接、分享链接，以及由 <code>store.json</code> 支持的结构化自定义配置。</p>
+      </article>
+      <article class="card">
+        <h3 class="en">A daemon that outlives the TUI</h3>
+        <h3 class="zh">daemon 长驻</h3>
+        <p class="en">The control protocol runs over a Unix socket; <code>clash-cli --attach</code> reconnects, and a systemd user unit starts it on login.</p>
+        <p class="zh">控制协议跑在 Unix socket 上，<code>clash-cli --attach</code> 随时接入，systemd 用户服务随登录启动。</p>
+      </article>
+      <article class="card">
+        <h3 class="en">TUN with minimal privilege</h3>
+        <h3 class="zh">TUN 只拿最小权限</h3>
+        <p class="en">The Rust helper launches the Core with only <code>CAP_NET_ADMIN</code> and <code>CAP_NET_RAW</code>, and verifies the embedded Core SHA-256.</p>
+        <p class="zh">Rust helper 仅以 <code>CAP_NET_ADMIN</code> 和 <code>CAP_NET_RAW</code> 启动 Core，并校验内嵌 Core 的 SHA-256。</p>
+      </article>
+      <article class="card">
+        <h3 class="en">Scripts, rules, providers</h3>
+        <h3 class="zh">脚本、规则、provider</h3>
+        <p class="en">goja JavaScript extension scripts, editable rules, and proxy and rule-provider management.</p>
+        <p class="zh">goja JavaScript 扩展脚本、可编辑规则，以及代理和规则 provider 管理。</p>
+      </article>
+      <article class="card">
+        <h3 class="en">Backup and a browser dashboard</h3>
+        <h3 class="zh">备份与浏览器面板</h3>
+        <p class="en">WebDAV backup and restore, plus an optional Metacubexd dashboard served by the controller at <code>/ui/</code>.</p>
+        <p class="zh">WebDAV 备份与恢复；可选 Metacubexd 面板，由控制器在 <code>/ui/</code> 提供。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="daemon">
+    <div class="split">
+      <div>
+        <h2 class="en">Keep the proxy running without the TUI</h2>
+        <h2 class="zh">不打开 TUI，代理也一直在线</h2>
+        <p class="en">Daemon mode puts the Core behind a session-scoped Unix socket. The TUI, the CLI, and other attached clients share the same instance through the control protocol.</p>
+        <p class="zh">daemon 模式把 Core 放到会话级 Unix socket 后面；TUI、CLI 和其他客户端通过 control 协议接入同一个实例。</p>
+        <ul class="checks">
+          <li><span class="en">Starts on login through a systemd user unit</span><span class="zh">systemd 用户服务随登录启动</span></li>
+          <li><span class="en">Owns subscription and WebDAV schedules</span><span class="zh">订阅与 WebDAV 定时任务由 daemon 负责</span></li>
+          <li><span class="en">Keeps running after logout with <code>loginctl enable-linger</code></span><span class="zh"><code>loginctl enable-linger</code> 可在注销后继续运行</span></li>
+        </ul>
+      </div>
+      <div class="code-card">
+        <div class="code-head">systemd --user</div>
+        <div class="code-wrap">
+          <pre><code id="daemon-cmd">systemctl --user daemon-reload
+systemctl --user enable --now clash-cli.service
+clash-cli --attach</code></pre>
+          <button class="copy" data-copy="daemon-cmd" type="button" aria-label="Copy daemon commands">
+            <span class="en">Copy</span><span class="zh">复制</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="how">
+    <div class="section-head">
+      <h2 class="en">How it runs</h2>
+      <h2 class="zh">它是怎么跑的</h2>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <span class="step-number">1</span>
+        <h3 class="en">Load a profile</h3>
+        <h3 class="zh">载入配置</h3>
+        <p class="en">A local file, a subscription URL, or a share link. Runtime YAML is forced to the app's ports and mode, and sanitized before it reaches the Core.</p>
+        <p class="zh">本地文件、订阅链接或分享链接。运行时 YAML 会被强制到应用的端口和模式，并在交给 Core 前统一清理。</p>
+      </article>
+      <article class="step">
+        <span class="step-number">2</span>
+        <h3 class="en">Pick where it runs</h3>
+        <h3 class="zh">选择运行方式</h3>
+        <p class="en">In-process for a single TUI session, or behind the daemon when the proxy must stay up.</p>
+        <p class="zh">默认在 TUI 进程内直接运行；需要常驻时交给 daemon。</p>
+      </article>
+      <article class="step">
+        <span class="step-number">3</span>
+        <h3 class="en">Elevate only for TUN</h3>
+        <h3 class="zh">只在需要时提权</h3>
+        <p class="en">TUN is the only privileged part. The helper is installed separately, runs as root, and hands the Core just two capabilities.</p>
+        <p class="zh">TUN 是唯一需要特权的部分；helper 单独安装并以 root 运行，只授予 Core 两个 capability。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p>
+      <strong>Clash CLI</strong> —
+      <span class="en">a terminal-only fork of FlClash, built on the ClashMeta (mihomo) Core. GPL-3.0.</span>
+      <span class="zh">FlClash 的纯终端分支，基于 ClashMeta（mihomo）内核。GPL-3.0。</span>
+    </p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/wzy-777/Clash-cli">GitHub</a>
+      <a href="https://github.com/wzy-777/Clash-cli/releases">Releases</a>
+      <a href="https://github.com/wzy-777/Clash-cli/blob/main/tui/README.md">Documentation</a>
+      <a href="https://github.com/wzy-777/Clash-cli/blob/main/LICENSE">License</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById("lang-toggle");
+
+    toggle.addEventListener("click", function () {
+      var next = root.dataset.lang === "zh" ? "en" : "zh";
+      root.dataset.lang = next;
+      root.lang = next === "zh" ? "zh-CN" : "en";
+      try { localStorage.setItem("clash-cli-lang", next); } catch (e) {}
+    });
+
+    document.querySelectorAll(".copy").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var target = document.getElementById(button.dataset.copy);
+        if (!target) return;
+        var text = target.textContent.trim();
+        var fallback = function () {
+          var range = document.createRange();
+          range.selectNodeContents(target);
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        };
+        var done = function () {
+          var original = button.innerHTML;
+          button.textContent = root.dataset.lang === "zh" ? "已复制" : "Copied";
+          button.disabled = true;
+          setTimeout(function () {
+            button.innerHTML = original;
+            button.disabled = false;
+          }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+    });
+
+    fetch("https://api.github.com/repos/wzy-777/Clash-cli/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" }
+    })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (release) {
+        if (release && release.tag_name) {
+          document.getElementById("version").textContent = release.tag_name;
+        }
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>

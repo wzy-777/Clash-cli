@@ -4,6 +4,8 @@ Clash CLI 是基于 ClashMeta（mihomo）Go 内核的终端客户端，源自 Fl
 Linux 的 TUN 模式会使用特权 Rust helper。当前以 Linux 为主；macOS 适配暂缓，Windows
 和 Android 不在支持范围内。Flutter GUI 代码已移除，本仓库只维护终端版本。
 
+项目主页与安装说明：<https://wzy-777.github.io/Clash-cli/>
+
 ## 功能
 
 - 九个页面：概览、代理、连接、日志、配置、设置、DNS、规则、IP 质量。

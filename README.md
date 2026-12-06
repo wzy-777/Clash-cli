@@ -5,6 +5,8 @@ in-process; a privileged Rust helper is used only for TUN on Linux. Linux is the
 target. macOS adaptation is deferred, and Windows and Android are out of scope. The
 Flutter GUI tree has been removed; this repository is terminal-only.
 
+Project site and install instructions: <https://wzy-777.github.io/Clash-cli/>
+
 ## Features
 
 - Nine pages: Dashboard, Proxies, Connections, Logs, Profiles, Settings, DNS, Rules, and

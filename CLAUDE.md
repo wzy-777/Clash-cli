@@ -48,7 +48,8 @@ make build|core|helper|bundle|install|test|vet|fmt|static|package-linux|package-
 ```
 
 Release tags (`v*`) run `.github/workflows/release.yaml`: the tarball, static
-binaries, amd64/arm64 `.deb` assets, and a signed apt repository on `gh-pages`.
+binaries, amd64/arm64 `.deb` assets, and a signed apt repository plus homepage
+on `gh-pages`.
 The apt job requires the `APT_GPG_PRIVATE_KEY` secret and Pages enabled for
 `gh-pages`; see `tui/README.md`.
 

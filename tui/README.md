@@ -266,9 +266,9 @@ sudo apt install clash-cli
 ```
 
 `tool/apt-repo.sh` rebuilds `Packages`, `Release`, and the signatures, copies
-`tool/install.sh` to the site root, and keeps the newest three versions per
-architecture. Each release also attaches the same `.deb` files for offline
-installation.
+`tool/install.sh` and the homepage source `tool/site/index.html` to the site
+root, and keeps the newest three versions per architecture. Each release also
+attaches the same `.deb` files for offline installation.
 
 One-time repository setup:
 

@@ -25,8 +25,8 @@ cargo test --manifest-path ../services/helper/Cargo.toml --locked --features tui
 ```
 
 Release tags publish the tarball, static binaries, `.deb` assets, and a signed
-apt repository on `gh-pages`; the workflow needs the `APT_GPG_PRIVATE_KEY`
-secret and Pages enabled (see `tui/README.md`).
+apt repository plus homepage on `gh-pages`; the workflow needs the
+`APT_GPG_PRIVATE_KEY` secret and Pages enabled (see `tui/README.md`).
 
 The original FlClash `upstream` remote has been removed; this fork is maintained as a
 terminal-only client.
